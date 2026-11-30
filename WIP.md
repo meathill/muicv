@@ -4,6 +4,17 @@
 
 ## 当前进行中
 
+### 清理 muicv 上的 muistory 博客 + /create 兜底跳转（issue #28，2026-11-30）
+
+背景：Ahrefs 报 544 条内部错误 URL，其中 2 条指南内链指向 404 的 `/create`。根因是 muicv 的 `posts` 里混入了 muistory 游戏书博客，正文相对链接 `/create` 只在 muistory.com 有效。
+
+- [x] 备份（/tmp/muicv-muistory-posts-backup-2026-11-30.json）并删除 posts 18/19/20/21（2 个 slug × zh/en）
+- [x] 确认 muistory 侧 articles 212/213 与博客页未受影响
+- [x] next.config.ts 加 `/create`、`/en/create` → `/download`、`/en/download` 的 308 兜底
+- [x] 本地 dev 跳转 + lint + website 测试
+- [ ] push 后线上验收（/create 308、指南页 404、muistory 博客页仍 200），关闭 #28
+- 备注：posts id 22 是此前人工留下的墓碑草稿（正文已清空、非公开），保留不动
+
 ### 简历模板弹性适配 + 模板库扩充（issue #26，2026-11-30）
 
 背景：现有 6 套模板是照 8 个样例人设雕的整块版式——section 顺序写死、空内容仍出标题、

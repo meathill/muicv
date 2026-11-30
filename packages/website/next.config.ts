@@ -33,6 +33,20 @@ const nextConfig: NextConfig = {
     removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error', 'warn'] } : false,
   },
   /**
+   * /create 与 /en/create 从来不是 muicv.com 的页面：之前 CMS 里的游戏书博客
+   * 正文带了相对链接 `/create`，在 muicv 域名下就 404。内容已从 muicv 移除，
+   * 这里给历史外链兜底，308 到站内真实起点（首页主 CTA 是下载桌面端）。
+   *
+   * OpenNext 的 routingHandler 会在路由匹配前执行 routes-manifest redirects，
+   * 不需要额外 middleware。
+   */
+  async redirects() {
+    return [
+      { source: '/create', destination: '/download', permanent: true },
+      { source: '/en/create', destination: '/en/download', permanent: true },
+    ];
+  },
+  /**
    * 全站安全/隐私 headers。
    * OpenNext 会把 next.config 的 headers 透传到 Cloudflare Worker 响应。
    *
