@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@muicv/shared', '@muicv/ui'],
   // 关掉 X-Powered-By 头：不暴露技术栈，省一点字节
   poweredByHeader: false,
+  // 本地用 127.0.0.1 访问时 Next dev 会把 /_next 资源当成跨域并阻断，导致整页不 hydration。
+  // 显式放行回环地址（localhost 默认已允许）。
+  allowedDevOrigins: ['127.0.0.1'],
   // i.muicv.com 是证件照 R2 CDN；允许 next/image 在需要时优化它
   images: {
     remotePatterns: [
