@@ -38,8 +38,8 @@ const template: SampleResumeTemplate = {
     '微服务治理',
   ],
   seoTitle: {
-    zh: '后端架构师/Go语言工程师简历模板与范文（双语/PDF导出）- MuiCV',
-    en: 'Backend Architect / Senior Go Engineer Resume Template & Example - MuiCV',
+    zh: '后端架构师/Go语言工程师简历模板与范文（双语/PDF导出）',
+    en: 'Backend Architect Resume Template & Example',
   },
   seoDescription: {
     zh: '免费使用后端架构师与资深 Go 语言工程师简历模板。展示高并发、分布式系统、微服务与数据库调优真实项目经验，支持在线编辑与 A4 PDF 导出。',

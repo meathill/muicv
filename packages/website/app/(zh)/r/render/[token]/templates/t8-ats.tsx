@@ -6,17 +6,18 @@ import type { SectionKind } from './kit/plan';
 import { createResumeView } from './kit/view';
 import type { TemplateSlots } from './registry';
 import styles from './t8-ats.module.css';
-import { TemplatePage } from './template-helpers';
+import { type NameHeading, ResumeName, TemplatePage } from './template-helpers';
 
 export type T8Props = {
   resume: TemplateResumeData;
   lang: TemplateLang;
   accent?: string | undefined;
   slots?: TemplateSlots | undefined;
+  nameHeading?: NameHeading | undefined;
 };
 
 /** 极简单栏：无照片、无图形、纯文本层级，面向机筛与海投。 */
-export default function T8Ats({ resume, lang, accent }: T8Props) {
+export default function T8Ats({ resume, lang, accent, nameHeading }: T8Props) {
   const { d, plan, text, list, skillGroups, interests } = createResumeView(resume, 't8-ats', lang);
   const altLanguage: TemplateLang = lang === 'zh' ? 'en' : 'zh';
   const altName = pickLang(d.name, altLanguage) as string;
@@ -121,10 +122,10 @@ export default function T8Ats({ resume, lang, accent }: T8Props) {
   return (
     <TemplatePage className={styles.t8} accent={accent} density={plan.density}>
       <header className={styles.header}>
-        <h1 className={styles.name}>
+        <ResumeName as={nameHeading} className={styles.name}>
           {text(d.name)}
           {altName ? <span className={styles.nameAlt}>{altName}</span> : null}
-        </h1>
+        </ResumeName>
         <div className={styles.title}>{text(d.title)}</div>
         <div className={styles.contact}>
           {d.contact.location ? <span>{text(d.contact.location)}</span> : null}

@@ -2,7 +2,7 @@
 
 长期开发知识沉淀。记录决策依据、踩坑、框架/基建知识，避免日后重复。
 
-最后更新：2026-11-10
+最后更新：2026-11-30
 
 ---
 
@@ -1167,3 +1167,10 @@ api 包 tsconfig 没有 DOM lib，函数回调过不了 tsc）。脚本异常不
   fixture 在 `packages/website/lib/render/fixtures`，与 plan 单测共用。
 - **文案约定**：中文不把 t8 叫「ATS 模板」——中文用户把 ATS 理解为筛选系统；用「极简单栏 · 机筛友好」。
 - **照片**：无 `photoUrl` 时 t7/t10 用姓名首字 monogram，不使用假人像；t8/t12 明确不渲染照片。
+
+### 模板详情页 SEO：title 与 H1（issue #27）
+
+- **`seoTitle` 不带品牌**：`sample-templates` 的 `seoTitle.zh/en` 只写页面级标题，品牌由 layout title template 统一追加
+  （zh ` · Mui简历`、en ` · MuiCV`）。英文 seoTitle ≤51 字符，加 ` · MuiCV`（8 字符）后 ≤59；shared 有回归测试。
+- **姓名标题默认 h1**：模板里的候选人姓名走 `ResumeName`（`template-helpers.tsx`），默认 `h1` 给 `/r/render` 与
+  公开 `/preview` 页；营销页 `TemplatePreviewViewer` 传 `nameHeading="p"`，保证模板详情页只有模板名一个 H1。

@@ -38,8 +38,8 @@ const template: SampleResumeTemplate = {
     'Zustand / Redux Toolkit',
   ],
   seoTitle: {
-    zh: '前端开发工程师简历模板与范文（双语/可导出A4 PDF）- MuiCV',
-    en: 'Senior Frontend Engineer Resume Template & Example (Bilingual / PDF) - MuiCV',
+    zh: '前端开发工程师简历模板与范文（双语/可导出A4 PDF）',
+    en: 'Frontend Engineer Resume Template & Example',
   },
   seoDescription: {
     zh: '免费使用资深前端工程师简历模板与优秀范文。包含 React/TypeScript/Next.js/性能优化量化案例，中英双语可在线预览、一键导出 A4 PDF。',

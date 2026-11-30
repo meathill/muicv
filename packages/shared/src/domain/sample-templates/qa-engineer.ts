@@ -38,8 +38,8 @@ const template: SampleResumeTemplate = {
     '敏捷测试',
   ],
   seoTitle: {
-    zh: '测试工程师简历模板与范文（自动化/测试开发方向）- MuiCV',
-    en: 'QA Engineer Resume Template & Example (Automation / SDET) - MuiCV',
+    zh: '测试工程师简历模板与范文（自动化/测试开发方向）',
+    en: 'QA Engineer Resume Template & Example',
   },
   seoDescription: {
     zh: '免费使用测试工程师简历模板与优秀范文。包含 Playwright/Pytest/接口/性能测试与质量度量量化案例，中英双语可预览、一键导出 A4 PDF。',

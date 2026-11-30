@@ -2,7 +2,7 @@ import { getSkillGroups, pickLang, type TemplateLang, type TemplateResumeData } 
 import { Fragment, type ReactNode } from 'react';
 import { planResumeLayout } from './kit/plan';
 import type { TemplateSlots } from './registry';
-import { TemplatePage } from './template-helpers';
+import { type NameHeading, ResumeName, TemplatePage } from './template-helpers';
 import styles from './templates.module.css';
 
 export type T1Props = {
@@ -10,6 +10,7 @@ export type T1Props = {
   lang: TemplateLang;
   accent?: string | undefined;
   slots?: TemplateSlots | undefined;
+  nameHeading?: NameHeading | undefined;
 };
 
 type Block = 'summary' | 'experience' | 'projects' | 'education' | 'bottom';
@@ -19,7 +20,7 @@ function blockOf(kind: string): Block {
   return 'bottom';
 }
 
-export default function T1Classic({ resume, lang, accent, slots }: T1Props) {
+export default function T1Classic({ resume, lang, accent, slots, nameHeading }: T1Props) {
   const d = resume;
   const p = <T,>(node: Parameters<typeof pickLang<T>>[0]) => pickLang<T>(node, lang) as T;
   const text = (node: Parameters<typeof pickLang<string>>[0]) => pickLang(node, lang) as string;
@@ -164,10 +165,10 @@ export default function T1Classic({ resume, lang, accent, slots }: T1Props) {
             {slots.photo}
           </div>
         ) : null}
-        <h1 className={styles.t1__name}>
+        <ResumeName as={nameHeading} className={styles.t1__name}>
           {text(d.name)}
           {altName ? <span className={lang === 'zh' ? styles.t1__nameEn : styles.t1__nameZhAlt}>{altName}</span> : null}
-        </h1>
+        </ResumeName>
         <div className={styles.t1__title}>{text(d.title)}</div>
         <div className={styles.t1__contact}>
           {d.contact.location ? <span>{text(d.contact.location)}</span> : null}

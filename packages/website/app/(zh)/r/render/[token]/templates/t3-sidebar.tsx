@@ -2,7 +2,7 @@ import { getSkillGroups, pickLang, type TemplateLang, type TemplateResumeData } 
 import { Fragment, type ReactNode } from 'react';
 import { planResumeLayout, type SectionKind } from './kit/plan';
 import type { TemplateSlots } from './registry';
-import { TemplatePage } from './template-helpers';
+import { type NameHeading, ResumeName, TemplatePage } from './template-helpers';
 import styles from './templates.module.css';
 
 export type T3Props = {
@@ -10,6 +10,7 @@ export type T3Props = {
   lang: TemplateLang;
   accent?: string | undefined;
   slots?: TemplateSlots | undefined;
+  nameHeading?: NameHeading | undefined;
 };
 
 type MainKind = Extract<SectionKind, 'summary' | 'experience' | 'education' | 'projects'>;
@@ -18,7 +19,7 @@ function isMainKind(kind: SectionKind): kind is MainKind {
   return kind === 'summary' || kind === 'experience' || kind === 'education' || kind === 'projects';
 }
 
-export default function T3Sidebar({ resume, lang, accent, slots }: T3Props) {
+export default function T3Sidebar({ resume, lang, accent, slots, nameHeading }: T3Props) {
   const d = resume;
   const text = (node: Parameters<typeof pickLang<string>>[0]) => pickLang(node, lang) as string;
   const arr = (node: Parameters<typeof pickLang<string[]>>[0]) => pickLang<string[]>(node, lang) as string[];
@@ -118,10 +119,10 @@ export default function T3Sidebar({ resume, lang, accent, slots }: T3Props) {
             {slots.photo}
           </div>
         ) : null}
-        <h1 className={styles.t3__name}>
+        <ResumeName as={nameHeading} className={styles.t3__name}>
           {text(d.name)}
           {altName && lang === 'zh' ? <span className={styles.t3__nameEn}>{altName}</span> : null}
-        </h1>
+        </ResumeName>
         <div className={styles.t3__title}>{text(d.title)}</div>
 
         {hasContact ? (

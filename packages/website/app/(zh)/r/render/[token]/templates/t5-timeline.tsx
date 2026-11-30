@@ -2,7 +2,7 @@ import { getSkillGroups, pickLang, type TemplateLang, type TemplateResumeData } 
 import { Fragment, type ReactNode } from 'react';
 import { planResumeLayout } from './kit/plan';
 import type { TemplateSlots } from './registry';
-import { TemplatePage } from './template-helpers';
+import { type NameHeading, ResumeName, TemplatePage } from './template-helpers';
 import styles from './templates.module.css';
 
 export type T5Props = {
@@ -10,6 +10,7 @@ export type T5Props = {
   lang: TemplateLang;
   accent?: string | undefined;
   slots?: TemplateSlots | undefined;
+  nameHeading?: NameHeading | undefined;
 };
 
 type Block = 'summary' | 'timeline' | 'bottom';
@@ -20,7 +21,7 @@ function blockOf(kind: string): Block {
   return 'bottom';
 }
 
-export default function T5Timeline({ resume, lang, accent, slots }: T5Props) {
+export default function T5Timeline({ resume, lang, accent, slots, nameHeading }: T5Props) {
   const d = resume;
   const text = (node: Parameters<typeof pickLang<string>>[0]) => pickLang(node, lang) as string;
   const arr = (node: Parameters<typeof pickLang<string[]>>[0]) => pickLang<string[]>(node, lang) as string[];
@@ -163,10 +164,10 @@ export default function T5Timeline({ resume, lang, accent, slots }: T5Props) {
     <TemplatePage className={styles.t5} accent={accent} density={plan.density}>
       <header className={styles.t5__head}>
         <div>
-          <h1 className={styles.t5__name}>
+          <ResumeName as={nameHeading} className={styles.t5__name}>
             {text(d.name)}
             {altName && lang === 'zh' ? <span className={styles.t5__nameEn}>{altName}</span> : null}
-          </h1>
+          </ResumeName>
           <div className={styles.t5__title}>{text(d.title)}</div>
           {d.tagline ? <p className={styles.t5__tag}>{text(d.tagline)}</p> : null}
           <div className={styles.t5__contact}>

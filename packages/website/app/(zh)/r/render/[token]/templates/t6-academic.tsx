@@ -2,7 +2,7 @@ import { getSkillGroups, pickLang, type TemplateLang, type TemplateResumeData } 
 import { Fragment, type ReactNode } from 'react';
 import { planResumeLayout } from './kit/plan';
 import type { TemplateSlots } from './registry';
-import { TemplatePage } from './template-helpers';
+import { type NameHeading, ResumeName, TemplatePage } from './template-helpers';
 import styles from './templates.module.css';
 
 export type T6Props = {
@@ -10,6 +10,7 @@ export type T6Props = {
   lang: TemplateLang;
   accent?: string | undefined;
   slots?: TemplateSlots | undefined;
+  nameHeading?: NameHeading | undefined;
 };
 
 type Block = 'summary' | 'education' | 'experience' | 'publications' | 'projects' | 'awards' | 'skills';
@@ -28,7 +29,7 @@ function blockOf(kind: string): Block {
   return 'skills';
 }
 
-export default function T6Academic({ resume, lang, accent, slots }: T6Props) {
+export default function T6Academic({ resume, lang, accent, slots, nameHeading }: T6Props) {
   const d = resume;
   const text = (node: Parameters<typeof pickLang<string>>[0]) => pickLang(node, lang) as string;
   const arr = (node: Parameters<typeof pickLang<string[]>>[0]) => pickLang<string[]>(node, lang) as string[];
@@ -174,10 +175,10 @@ export default function T6Academic({ resume, lang, accent, slots }: T6Props) {
     <TemplatePage className={styles.t6} accent={accent} density={plan.density}>
       <header className={styles.t6__head}>
         <div>
-          <h1 className={styles.t6__name}>
+          <ResumeName as={nameHeading} className={styles.t6__name}>
             {text(d.name)}
             {altName && lang === 'zh' ? <span className={styles.t6__nameEn}>{altName}</span> : null}
-          </h1>
+          </ResumeName>
           <div className={styles.t6__addr}>
             {d.contact.location ? <span>{text(d.contact.location)}</span> : null}
             {d.contact.email ? <span>{d.contact.email}</span> : null}

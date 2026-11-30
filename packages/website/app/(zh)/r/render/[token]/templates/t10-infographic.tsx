@@ -6,17 +6,18 @@ import type { SectionKind } from './kit/plan';
 import { createResumeView } from './kit/view';
 import type { TemplateSlots } from './registry';
 import styles from './t10-infographic.module.css';
-import { TemplatePage } from './template-helpers';
+import { type NameHeading, ResumeName, TemplatePage } from './template-helpers';
 
 export type T10Props = {
   resume: TemplateResumeData;
   lang: TemplateLang;
   accent?: string | undefined;
   slots?: TemplateSlots | undefined;
+  nameHeading?: NameHeading | undefined;
 };
 
 /** 信息图风：色块分区 + 技能点阵 + 卡片经历；只呈现真实内容，不造指标。 */
-export default function T10Infographic({ resume, lang, accent, slots }: T10Props) {
+export default function T10Infographic({ resume, lang, accent, slots, nameHeading }: T10Props) {
   const { d, plan, text, list, skillGroups, interests } = createResumeView(resume, 't10-infographic', lang);
   const altLanguage: TemplateLang = lang === 'zh' ? 'en' : 'zh';
   const altName = pickLang(d.name, altLanguage) as string;
@@ -140,10 +141,10 @@ export default function T10Infographic({ resume, lang, accent, slots }: T10Props
     <TemplatePage className={styles.t10} accent={accent} density={plan.density}>
       <header className={styles.header}>
         <div className={styles.identity}>
-          <h1 className={styles.name}>
+          <ResumeName as={nameHeading} className={styles.name}>
             {text(d.name)}
             {altName ? <span className={styles.nameAlt}>{altName}</span> : null}
-          </h1>
+          </ResumeName>
           <div className={styles.title}>{text(d.title)}</div>
           <div className={styles.contact}>
             {d.contact.location ? <span>{text(d.contact.location)}</span> : null}

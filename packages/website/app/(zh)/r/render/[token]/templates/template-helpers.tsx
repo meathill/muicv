@@ -36,3 +36,16 @@ export function TemplatePage({ className, accent, density = 'normal', children }
     </>
   );
 }
+
+/** 简历姓名的语义标签：默认 h1（渲染页 / 公开预览页）；营销页内嵌预览传 'p'，避免详情页出现第二个 H1。 */
+export type NameHeading = 'h1' | 'p';
+
+export type ResumeNameProps = {
+  as?: NameHeading | undefined;
+  className: string | undefined;
+  children: ReactNode;
+};
+
+export function ResumeName({ as: Tag = 'h1', className, children }: ResumeNameProps) {
+  return <Tag className={className}>{children}</Tag>;
+}

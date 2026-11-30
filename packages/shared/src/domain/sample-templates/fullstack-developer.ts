@@ -38,8 +38,8 @@ const template: SampleResumeTemplate = {
     'Git / GitHub Actions',
   ],
   seoTitle: {
-    zh: '全栈开发工程师简历模板与范文（双语可导出PDF）- MuiCV',
-    en: 'Full-Stack Software Engineer Resume Template & Example - MuiCV',
+    zh: '全栈开发工程师简历模板与范文（双语可导出PDF）',
+    en: 'Full-Stack Engineer Resume Template & Example',
   },
   seoDescription: {
     zh: '免费全栈工程师简历模板，展示 Next.js、Node.js、PostgreSQL、云原生等端到端实战项目与量化成果。支持在线预览中英文并导出 A4 PDF。',

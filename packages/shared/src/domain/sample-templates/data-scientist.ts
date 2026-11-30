@@ -36,8 +36,8 @@ const template: SampleResumeTemplate = {
     '时间序列预测 (Time Series)',
   ],
   seoTitle: {
-    zh: '数据科学家与机器学习工程师简历模板（双语/PDF）- MuiCV',
-    en: 'Data Scientist & Machine Learning Resume Template & Example - MuiCV',
+    zh: '数据科学家与机器学习工程师简历模板（双语/PDF）',
+    en: 'Data Scientist Resume Template & Example',
   },
   seoDescription: {
     zh: '免费数据科学家与机器学习工程师简历模板。包含特征工程、预测建模、A/B 实验设计与数据决策成果，支持在线预览中英文并导出 A4 PDF。',

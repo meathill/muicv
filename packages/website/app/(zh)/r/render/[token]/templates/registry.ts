@@ -2,7 +2,6 @@ import { isTemplateId, type TemplateId, type TemplateLang, type TemplateResumeDa
 import type { ComponentType, ReactNode } from 'react';
 
 import type { ParsedResume } from '@/lib/render/parse-resume';
-
 import DefaultTemplate from './default';
 import T1Classic from './t1-classic';
 import T2Minimal from './t2-minimal';
@@ -16,6 +15,7 @@ import T9Editorial from './t9-editorial';
 import T10Infographic from './t10-infographic';
 import T11Modern from './t11-modern';
 import T12Executive from './t12-executive';
+import type { NameHeading } from './template-helpers';
 
 /** 老路径：markdown 字符串 → marked → HTML 注入。 */
 export type MarkdownTemplateProps = { resume: ParsedResume };
@@ -32,6 +32,8 @@ export type JsonTemplateProps = {
   lang: TemplateLang;
   accent?: string | undefined;
   slots?: TemplateSlots | undefined;
+  /** 姓名标题标签，默认 h1；营销页内嵌预览传 'p' 保证页面只有一个 H1。 */
+  nameHeading?: NameHeading | undefined;
 };
 
 export type TemplateName = TemplateId;

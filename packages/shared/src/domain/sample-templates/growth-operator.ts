@@ -38,8 +38,8 @@ const template: SampleResumeTemplate = {
     'SQL',
   ],
   seoTitle: {
-    zh: '用户增长运营简历模板与范文（增长/私域方向）- MuiCV',
-    en: 'Growth Operations Resume Template & Example - MuiCV',
+    zh: '用户增长运营简历模板与范文（增长/私域方向）',
+    en: 'Growth Operations Resume Template & Example',
   },
   seoDescription: {
     zh: '免费使用用户增长运营简历模板。包含 AARRR、增长实验、私域/活动运营、渠道 ROI 与留存转化量化案例，中英双语预览、一键导出 A4 PDF。',

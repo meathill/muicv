@@ -38,8 +38,8 @@ const template: SampleResumeTemplate = {
     '单元测试',
   ],
   seoTitle: {
-    zh: 'iOS 开发工程师简历模板与范文（Swift/SwiftUI）- MuiCV',
-    en: 'iOS Developer Resume Template & Example (Swift/SwiftUI) - MuiCV',
+    zh: 'iOS 开发工程师简历模板与范文（Swift/SwiftUI）',
+    en: 'iOS Developer Resume Template & Example',
   },
   seoDescription: {
     zh: '免费使用 iOS 开发工程师简历模板。包含 Swift/SwiftUI、启动优化、稳定性与 App Store 发布量化案例，中英双语预览、一键导出 A4 PDF。',

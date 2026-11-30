@@ -38,8 +38,8 @@ const template: SampleResumeTemplate = {
     'Google Play',
   ],
   seoTitle: {
-    zh: 'Android 开发工程师简历模板与范文（Kotlin/Compose）- MuiCV',
-    en: 'Android Developer Resume Template & Example (Kotlin/Compose) - MuiCV',
+    zh: 'Android 开发工程师简历模板与范文（Kotlin/Compose）',
+    en: 'Android Developer Resume Template & Example',
   },
   seoDescription: {
     zh: '免费使用 Android 开发工程师简历模板。包含 Kotlin/Jetpack Compose、启动优化、包体积与稳定性量化案例，中英双语预览、一键导出 A4 PDF。',

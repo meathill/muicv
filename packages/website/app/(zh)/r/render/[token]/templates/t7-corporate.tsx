@@ -6,17 +6,18 @@ import type { SectionKind } from './kit/plan';
 import { createResumeView } from './kit/view';
 import type { TemplateSlots } from './registry';
 import styles from './t7-corporate.module.css';
-import { TemplatePage } from './template-helpers';
+import { type NameHeading, ResumeName, TemplatePage } from './template-helpers';
 
 export type T7Props = {
   resume: TemplateResumeData;
   lang: TemplateLang;
   accent?: string | undefined;
   slots?: TemplateSlots | undefined;
+  nameHeading?: NameHeading | undefined;
 };
 
 /** 中文商务风：深色页头 + 照片/首字占位 + 教育前置（plan 决定）+ 紧凑单栏。 */
-export default function T7Corporate({ resume, lang, accent, slots }: T7Props) {
+export default function T7Corporate({ resume, lang, accent, slots, nameHeading }: T7Props) {
   const { d, plan, text, list, skillGroups, interests } = createResumeView(resume, 't7-corporate', lang);
   const altLanguage: TemplateLang = lang === 'zh' ? 'en' : 'zh';
   const altName = pickLang(d.name, altLanguage) as string;
@@ -136,10 +137,10 @@ export default function T7Corporate({ resume, lang, accent, slots }: T7Props) {
     <TemplatePage className={styles.t7} accent={accent} density={plan.density}>
       <header className={styles.band}>
         <div className={styles.identity}>
-          <h1 className={styles.name}>
+          <ResumeName as={nameHeading} className={styles.name}>
             {text(d.name)}
             {altName ? <span className={styles.nameAlt}>{altName}</span> : null}
-          </h1>
+          </ResumeName>
           <div className={styles.title}>{text(d.title)}</div>
           <div className={styles.contact}>
             {d.contact.location ? <span>{text(d.contact.location)}</span> : null}

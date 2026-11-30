@@ -83,7 +83,7 @@ export function TemplatePreviewViewer({
       {/* A4 视窗容器：外层自适应缩放 */}
       <div className="relative w-full max-w-[794px] overflow-hidden rounded-xl border border-rule-strong bg-white shadow-xl">
         <div className="w-[794px] origin-top-left max-w-full">
-          <TemplateComponent resume={resume} lang={lang} accent={accent} />
+          <TemplateComponent resume={resume} lang={lang} accent={accent} nameHeading="p" />
         </div>
       </div>
     </div>

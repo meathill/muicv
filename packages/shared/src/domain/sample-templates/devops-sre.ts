@@ -36,8 +36,8 @@ const template: SampleResumeTemplate = {
     'Shell / Python / Go 自动化运维',
   ],
   seoTitle: {
-    zh: 'DevOps与SRE运维工程师简历模板与范文（双语/PDF）- MuiCV',
-    en: 'DevOps & SRE Engineer Resume Template & Example - MuiCV',
+    zh: 'DevOps与SRE运维工程师简历模板与范文（双语/PDF）',
+    en: 'DevOps & SRE Engineer Resume Template & Example',
   },
   seoDescription: {
     zh: '免费 DevOps 与 SRE 工程师简历模板与范文。涵盖 Kubernetes、Terraform、自动化 CI/CD 与云成本优化项目实战，支持在线预览与 A4 PDF 导出。',

@@ -6,17 +6,18 @@ import type { SectionKind } from './kit/plan';
 import { createResumeView } from './kit/view';
 import type { TemplateSlots } from './registry';
 import styles from './t9-editorial.module.css';
-import { TemplatePage } from './template-helpers';
+import { type NameHeading, ResumeName, TemplatePage } from './template-helpers';
 
 export type T9Props = {
   resume: TemplateResumeData;
   lang: TemplateLang;
   accent?: string | undefined;
   slots?: TemplateSlots | undefined;
+  nameHeading?: NameHeading | undefined;
 };
 
 /** 杂志编辑风：大衬线姓名、不对称双栏、章节编号、引言式摘要。 */
-export default function T9Editorial({ resume, lang, accent, slots }: T9Props) {
+export default function T9Editorial({ resume, lang, accent, slots, nameHeading }: T9Props) {
   const { d, plan, text, list, skillGroups, interests } = createResumeView(resume, 't9-editorial', lang);
   const altLanguage: TemplateLang = lang === 'zh' ? 'en' : 'zh';
   const altName = pickLang(d.name, altLanguage) as string;
@@ -134,7 +135,9 @@ export default function T9Editorial({ resume, lang, accent, slots }: T9Props) {
     <TemplatePage className={styles.t9} accent={accent} density={plan.density}>
       <header className={styles.header}>
         <div className={styles.identity}>
-          <h1 className={styles.name}>{text(d.name)}</h1>
+          <ResumeName as={nameHeading} className={styles.name}>
+            {text(d.name)}
+          </ResumeName>
           {altName ? <div className={styles.nameAlt}>{altName}</div> : null}
           <div className={styles.title}>{text(d.title)}</div>
           {d.tagline ? <p className={styles.tagline}>{text(d.tagline)}</p> : null}

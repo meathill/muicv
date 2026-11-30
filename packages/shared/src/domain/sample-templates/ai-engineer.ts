@@ -38,8 +38,8 @@ const template: SampleResumeTemplate = {
     'Embedding 模型优化',
   ],
   seoTitle: {
-    zh: '大模型与AI算法工程师简历模板（双语/支持PDF导出）- MuiCV',
-    en: 'LLM & AI Application Engineer Resume Template & Example - MuiCV',
+    zh: '大模型与AI算法工程师简历模板（双语/支持PDF导出）',
+    en: 'LLM & AI Engineer Resume Template & Example',
   },
   seoDescription: {
     zh: '专为大模型应用研发、RAG 知识库与 AI Agent 工程师设计的简历模板与优秀范文。展示 LLM 微调、向量数据库实战经验，支持在线预览与 A4 PDF 导出。',

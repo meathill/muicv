@@ -41,8 +41,8 @@ const template: SampleResumeTemplate = {
     '风险评估',
   ],
   seoTitle: {
-    zh: '网络安全工程师简历模板与范文（渗透/合规方向）- MuiCV',
-    en: 'Cybersecurity Engineer Resume Template & Example - MuiCV',
+    zh: '网络安全工程师简历模板与范文（渗透/合规方向）',
+    en: 'Cybersecurity Engineer Resume Template & Example',
   },
   seoDescription: {
     zh: '免费使用网络安全工程师简历模板。包含渗透测试、等保 2.0、SIEM、应急响应与漏洞治理量化案例，中英双语预览、一键导出 A4 PDF。',

@@ -38,8 +38,8 @@ const template: SampleResumeTemplate = {
     '数据可视化',
   ],
   seoTitle: {
-    zh: '数据分析师简历模板与范文（业务分析/BI）- MuiCV',
-    en: 'Data Analyst Resume Template & Example (Business Analytics) - MuiCV',
+    zh: '数据分析师简历模板与范文（业务分析/BI）',
+    en: 'Data Analyst Resume Template & Example',
   },
   seoDescription: {
     zh: '免费使用数据分析师简历模板。包含 SQL/Python/Tableau、A/B 测试、指标体系与漏斗分析量化案例，中英双语预览、一键导出 A4 PDF。',

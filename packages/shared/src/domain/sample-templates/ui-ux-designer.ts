@@ -37,8 +37,8 @@ const template: SampleResumeTemplate = {
     'A/B 测试与数据驱动设计',
   ],
   seoTitle: {
-    zh: 'UI/UX体验设计师简历模板与范文（双语可导出PDF）- MuiCV',
-    en: 'Senior UI/UX Designer Resume Template & Example - MuiCV',
+    zh: 'UI/UX体验设计师简历模板与范文（双语可导出PDF）',
+    en: 'Senior UI/UX Designer Resume Template & Example',
   },
   seoDescription: {
     zh: '免费 UI/UX 与产品设计师简历模板，展示 Design System、用户体验调研、高保真原型与转化提升实战案例。支持在线预览与 A4 PDF 导出。',

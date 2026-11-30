@@ -113,6 +113,22 @@ test('文案质量：双语 SEO / 亮点 / ATS 关键词 / 量化经历', () => 
   }
 });
 
+test('seoTitle 不自带品牌后缀，英文长度给 layout 后缀留足空间', () => {
+  // 品牌由各 layout 的 title template 统一追加（英文 ' · MuiCV' 共 8 字符），
+  // seoTitle 里再写死品牌会出现 '… - MuiCV · MuiCV' 这类重复后缀。
+  const EN_TITLE_MAX = 51;
+  for (const template of SAMPLE_RESUME_TEMPLATES) {
+    const tag = `[${template.slug}]`;
+    const title = sides(template.seoTitle);
+    assert.ok(!title.zh.includes('MuiCV') && !title.zh.includes('Mui简历'), `${tag} 中文 seoTitle 不应自带品牌后缀`);
+    assert.ok(!title.en.includes('MuiCV'), `${tag} 英文 seoTitle 不应自带品牌后缀`);
+    assert.ok(
+      title.en.length <= EN_TITLE_MAX,
+      `${tag} 英文 seoTitle 过长（${title.en.length}），加 ' · MuiCV' 后应 ≤60`,
+    );
+  }
+});
+
 test('getSampleTemplates 按方向筛选，未知/旧分类回退 all', () => {
   assert.equal(getSampleTemplates('all').length, SAMPLE_RESUME_TEMPLATES.length);
   assert.equal(getSampleTemplates('frontend').length, SAMPLE_RESUME_TEMPLATES.length);

@@ -38,8 +38,8 @@ const template: SampleResumeTemplate = {
     '量产导入',
   ],
   seoTitle: {
-    zh: '嵌入式软件工程师简历模板与范文（C/C++/RTOS）- MuiCV',
-    en: 'Embedded Software Engineer Resume Template & Example - MuiCV',
+    zh: '嵌入式软件工程师简历模板与范文（C/C++/RTOS）',
+    en: 'Embedded Engineer Resume Template & Example',
   },
   seoDescription: {
     zh: '免费使用嵌入式软件工程师简历模板。包含 C/C++、FreeRTOS、STM32、CAN、低功耗与量产量化案例，中英双语预览、一键导出 A4 PDF。',

@@ -38,8 +38,8 @@ const template: SampleResumeTemplate = {
     'Linux',
   ],
   seoTitle: {
-    zh: '应届生简历模板与范文（计算机/Java 后端校招）- MuiCV',
-    en: 'New Graduate Resume Template & Example (CS / Java Backend) - MuiCV',
+    zh: '应届生简历模板与范文（计算机/Java 后端校招）',
+    en: 'New Graduate Resume Template & Example',
   },
   seoDescription: {
     zh: '免费使用应届生简历模板。包含计算机专业教育背景、两段后端实习、校园项目与量化成果，中英双语预览、一键导出 A4 PDF。',

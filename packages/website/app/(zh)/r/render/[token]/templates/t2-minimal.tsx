@@ -2,7 +2,7 @@ import { getSkillGroups, pickLang, type TemplateLang, type TemplateResumeData } 
 import { Fragment, type ReactNode } from 'react';
 import { planResumeLayout } from './kit/plan';
 import type { TemplateSlots } from './registry';
-import { TemplatePage } from './template-helpers';
+import { type NameHeading, ResumeName, TemplatePage } from './template-helpers';
 import styles from './templates.module.css';
 
 export type T2Props = {
@@ -10,6 +10,7 @@ export type T2Props = {
   lang: TemplateLang;
   accent?: string | undefined;
   slots?: TemplateSlots | undefined;
+  nameHeading?: NameHeading | undefined;
 };
 
 type Block = 'summary' | 'experience' | 'education' | 'projects' | 'skills';
@@ -20,7 +21,7 @@ function blockOf(kind: string): Block {
   return 'skills';
 }
 
-export default function T2Minimal({ resume, lang, accent, slots }: T2Props) {
+export default function T2Minimal({ resume, lang, accent, slots, nameHeading }: T2Props) {
   const d = resume;
   const text = (node: Parameters<typeof pickLang<string>>[0]) => pickLang(node, lang) as string;
   const arr = (node: Parameters<typeof pickLang<string[]>>[0]) => pickLang<string[]>(node, lang) as string[];
@@ -144,7 +145,9 @@ export default function T2Minimal({ resume, lang, accent, slots }: T2Props) {
           </div>
         ) : null}
         <div className={styles.t2__identity}>
-          <h1 className={styles.t2__name}>{text(d.name)}</h1>
+          <ResumeName as={nameHeading} className={styles.t2__name}>
+            {text(d.name)}
+          </ResumeName>
           <div className={styles.t2__title}>{text(d.title)}</div>
         </div>
         <div className={styles.t2__contact}>

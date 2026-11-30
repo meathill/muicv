@@ -6,17 +6,18 @@ import type { SectionKind } from './kit/plan';
 import { createResumeView } from './kit/view';
 import type { TemplateSlots } from './registry';
 import styles from './t12-executive.module.css';
-import { TemplatePage } from './template-helpers';
+import { type NameHeading, ResumeName, TemplatePage } from './template-helpers';
 
 export type T12Props = {
   resume: TemplateResumeData;
   lang: TemplateLang;
   accent?: string | undefined;
   slots?: TemplateSlots | undefined;
+  nameHeading?: NameHeading | undefined;
 };
 
 /** 高管衬线：左对齐大衬线姓名、Executive Summary 前置、窄日期栏、无照片、两页友好。 */
-export default function T12Executive({ resume, lang, accent }: T12Props) {
+export default function T12Executive({ resume, lang, accent, nameHeading }: T12Props) {
   const { d, plan, text, list, skillGroups, interests } = createResumeView(resume, 't12-executive', lang);
   const altLanguage: TemplateLang = lang === 'zh' ? 'en' : 'zh';
   const altName = pickLang(d.name, altLanguage) as string;
@@ -126,10 +127,10 @@ export default function T12Executive({ resume, lang, accent }: T12Props) {
   return (
     <TemplatePage className={styles.t12} accent={accent} density={plan.density}>
       <header className={styles.header}>
-        <h1 className={styles.name}>
+        <ResumeName as={nameHeading} className={styles.name}>
           {text(d.name)}
           {altName ? <span className={styles.nameAlt}>{altName}</span> : null}
-        </h1>
+        </ResumeName>
         <div className={styles.title}>{text(d.title)}</div>
         <div className={styles.contact}>
           {d.contact.location ? <span>{text(d.contact.location)}</span> : null}

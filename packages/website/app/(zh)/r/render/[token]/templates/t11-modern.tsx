@@ -6,17 +6,18 @@ import type { SectionKind } from './kit/plan';
 import { createResumeView } from './kit/view';
 import type { TemplateSlots } from './registry';
 import styles from './t11-modern.module.css';
-import { TemplatePage } from './template-helpers';
+import { type NameHeading, ResumeName, TemplatePage } from './template-helpers';
 
 export type T11Props = {
   resume: TemplateResumeData;
   lang: TemplateLang;
   accent?: string | undefined;
   slots?: TemplateSlots | undefined;
+  nameHeading?: NameHeading | undefined;
 };
 
 /** 现代双栏：左主栏 + 浅色右栏，强调色竖条，适合通用互联网岗位。 */
-export default function T11Modern({ resume, lang, accent, slots }: T11Props) {
+export default function T11Modern({ resume, lang, accent, slots, nameHeading }: T11Props) {
   const { d, plan, text, list, skillGroups, interests } = createResumeView(resume, 't11-modern', lang);
   const altLanguage: TemplateLang = lang === 'zh' ? 'en' : 'zh';
   const altName = pickLang(d.name, altLanguage) as string;
@@ -138,10 +139,10 @@ export default function T11Modern({ resume, lang, accent, slots }: T11Props) {
     <TemplatePage className={styles.t11} accent={accent} density={plan.density}>
       <header className={styles.header}>
         <div className={styles.identity}>
-          <h1 className={styles.name}>
+          <ResumeName as={nameHeading} className={styles.name}>
             {text(d.name)}
             {altName ? <span className={styles.nameAlt}>{altName}</span> : null}
-          </h1>
+          </ResumeName>
           <div className={styles.title}>{text(d.title)}</div>
           <div className={styles.contact}>
             {d.contact.location ? <span>{text(d.contact.location)}</span> : null}

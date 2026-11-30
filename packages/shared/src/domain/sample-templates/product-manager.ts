@@ -36,8 +36,8 @@ const template: SampleResumeTemplate = {
     'GTM 市场进入策略',
   ],
   seoTitle: {
-    zh: '资深产品经理简历模板与范文（双语/ATS优化）- MuiCV',
-    en: 'Senior Technical Product Manager Resume Template & Example - MuiCV',
+    zh: '资深产品经理简历模板与范文（双语/ATS优化）',
+    en: 'Product Manager Resume Template & Example',
   },
   seoDescription: {
     zh: '免费资深技术产品经理简历模板与优秀范文。展示 B端 SaaS、AI 产品落地、需求拆解与增长量化案例，支持在线预览与 A4 PDF 导出。',

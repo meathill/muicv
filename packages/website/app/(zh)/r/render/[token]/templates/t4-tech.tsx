@@ -2,7 +2,7 @@ import { getSkillGroups, pickLang, type TemplateLang, type TemplateResumeData } 
 import { Fragment, type ReactNode } from 'react';
 import { planResumeLayout } from './kit/plan';
 import type { TemplateSlots } from './registry';
-import { TemplatePage } from './template-helpers';
+import { type NameHeading, ResumeName, TemplatePage } from './template-helpers';
 import styles from './templates.module.css';
 
 export type T4Props = {
@@ -10,6 +10,7 @@ export type T4Props = {
   lang: TemplateLang;
   accent?: string | undefined;
   slots?: TemplateSlots | undefined;
+  nameHeading?: NameHeading | undefined;
 };
 
 type Block = 'summary' | 'skills' | 'experience' | 'projects' | 'bottom';
@@ -21,7 +22,7 @@ function blockOf(kind: string): Block {
   return 'bottom';
 }
 
-export default function T4Tech({ resume, lang, accent, slots }: T4Props) {
+export default function T4Tech({ resume, lang, accent, slots, nameHeading }: T4Props) {
   const d = resume;
   const text = (node: Parameters<typeof pickLang<string>>[0]) => pickLang(node, lang) as string;
   const arr = (node: Parameters<typeof pickLang<string[]>>[0]) => pickLang<string[]>(node, lang) as string[];
@@ -175,7 +176,7 @@ export default function T4Tech({ resume, lang, accent, slots }: T4Props) {
           </div>
         ) : null}
         <div>
-          <h1 className={styles.t4__name}>
+          <ResumeName as={nameHeading} className={styles.t4__name}>
             {text(d.name)}
             {altName ? (
               <span className={styles.t4__nameTag}>
@@ -183,7 +184,7 @@ export default function T4Tech({ resume, lang, accent, slots }: T4Props) {
                 {altName}
               </span>
             ) : null}
-          </h1>
+          </ResumeName>
           <div className={styles.t4__title}>whoami → {text(d.title)}</div>
         </div>
         <div className={styles.t4__contact}>
