@@ -64,6 +64,7 @@
 - **CMS wrangler.jsonc 必须配置 `secrets.required`**：由于 Cloudflare Workers Builds CI 会执行 `pnpm run cf-typegen`（即 `wrangler types`）而远端构建环境无本地 `.dev.vars`，若未声明 `"secrets": { "required": ["PAYLOAD_SECRET"] }`，生成的 `CloudflareEnv` 接口将不含 `PAYLOAD_SECRET` 属性，导致 TypeScript 严格模式下编译报错（TS2345/TS2559）。
 - **Worker Observability 永久关闭（2026-11-26 决策）**：`packages/website`、`packages/api`、`packages/cms` 的 `wrangler.jsonc` 统一 `"observability": { "enabled": false }`，不要单独给某个 Worker 打开。线上排查临时用 `wrangler tail` 抓实时日志，需要留存的信息由业务侧自己落 D1 / R2。
 - **Payload 升级后需检查 D1 增量迁移**：当 Payload 或 `@payloadcms/*` 升级（如 3.88 -> 3.92）引入内置表结构变更时（例如 `users.reset_password_requested_at`、`media._objectkey`），D1 不会自动执行 DDL。必须用 `pnpm --filter @muicv/cms run migrate:create <name>` 生成迁移，并执行 `pnpm --filter @muicv/cms run migrate` 应用到生产 D1，否则登录或读写时 Drizzle 查询不存在的字段会引发 500。
+- **CMS 公开 REST 被 Workers Cache 缓存，内容删除后 website 构建可能读到旧列表（2026-11-30 issue #28 踩过）**：`cms.muicv.com` 的 `wrangler.jsonc` 开了 `[cache] enabled`，`/api/posts` 等 GET 响应即使没有 `Cache-Control` 也会进 Workers Cache（响应头看 `cf-cache-status: HIT` / `age`）。删除或改状态后立刻触发 website 构建，`generateStaticParams` 和 sitemap 会拿到改动前的列表，把已删页面继续预渲染。处理：先用带随机 query 的请求确认 CMS API 已返回新数据，再触发重建；已上线的旧预渲染页要等该路由的 `revalidate`（posts 详情实际取 fetch 的 3600s）后才会收敛，或重新部署换 Worker version 隔离边缘缓存。
 
 ### 博客多语言（locale 维度，2026-09）
 
