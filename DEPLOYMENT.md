@@ -178,12 +178,15 @@ pdftotext /tmp/test.pdf -
 
 ### 添加新简历模板
 
-模板从 2026-04 起改为 React 组件，**位置在 packages/website**：
+模板是 packages/website 的 React 组件 + shared 的元数据：
 
-1. `packages/website/app/r/render/[token]/templates/<name>.tsx` 新建组件，签名同 `default.tsx`
-2. 在 `templates/registry.ts` 的 `templates` map 注册并加到 `TemplateName` 联合类型
-3. 重新部署 packages/website
-4. Skill 调 `/render` 时传 `template: "<name>"`
+1. `packages/shared/src/domain/template-resume.ts`：`TEMPLATE_IDS` 加新 id
+2. `packages/shared/src/domain/template-meta.ts`：补 `TEMPLATE_META` 与 `TEMPLATE_STYLE_LABELS`
+3. `packages/website/app/(zh)/r/render/[token]/templates/kit/plan.ts`：补 `STYLE_SPECS`
+4. 新建组件 + 独立 CSS Module（走 `TemplatePage`，按 `plan.order` 渲染）
+5. `templates/registry.ts` 的 `jsonTemplates` 注册（TypeScript 强制穷尽）
+6. 如需公开 SEO 页：在 `packages/shared/src/domain/sample-templates/` 加样例
+7. 同步 `skills/muicv-render` 矩阵与 `docs/template-directions.md`
 
 ---
 

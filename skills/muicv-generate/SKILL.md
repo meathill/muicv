@@ -104,12 +104,12 @@ generate 自己保住 baseline 的关键环节，不依赖用户事后调 critiq
 **必须用 `write_file` 工具**写两份文件（同 slug + 同日期，一对兄弟）：
 
 1. `versions/<target-slug>-<YYYY-MM-DD>.md` —— markdown 版，旧 default 模板 / 阅读用
-2. `versions/<target-slug>-<YYYY-MM-DD>.resume.json` —— 结构化双语版，新 t1~t6 模板用
+2. `versions/<target-slug>-<YYYY-MM-DD>.resume.json` —— 结构化双语版，新 t1~t12 视觉模板用
 
 两份从**同一批 source_files** 提取，事实必须一致；只是格式不同。
 JSON 的 schema 看 [references/resume-json-schema.md](references/resume-json-schema.md)（必读，里面有最小可用骨架可以直接抄）。
 
-> 为什么必须双写？markdown 给老 default 模板 + 用户文本阅读；JSON 给 6 套新视觉模板
+> 为什么必须双写？markdown 给老 default 模板 + 用户文本阅读；JSON 给 12 套视觉模板
 > （经典商务 / 现代极简 / 双栏侧边 / 技术工程 / 时间线 / 学术 CV）。用户没法预判
 > 想用哪套模板，所以 generate 阶段就两个都吐出来，让 render / preview 按需挑。
 
@@ -258,7 +258,7 @@ Senior Frontend Engineer · 北京 · zhang@example.com · https://github.com/zh
      - "1 条 SPEECH 未修正：experience/acme-2023.md 的『负责前端开发工作』，素材里就只有这一句，建议用 muicv-core 补具体动作和结果"
      - "KW-MISS: Golang，素材里未找到，未在简历中虚构。建议补素材或评估岗位匹配度"
 4. 建议下一步：
-   - `self_check: passed`：可直接用 `muicv-render` 渲染 PDF（markdown 走 default 模板；JSON 可挑 t1~t6 任一模板）；
+   - `self_check: passed`：可直接用 `muicv-render` 渲染 PDF（markdown 走 default 模板；JSON 可挑 t1~t12 任一模板）；
      或者跟 muicv-render 说"生成在线预览链接"会用 JSON + 默认 `t2-minimal` 出一个 https URL 投递给 HR。
      如需更深度审查（量化比例、STAR 完整度、表达套话等 P1/P2 维度），再调 `muicv-critique`
    - `self_check: partial`：建议先按上面的提示补素材或确认接受现状，再 render；

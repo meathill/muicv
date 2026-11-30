@@ -634,7 +634,7 @@ export type MediaDeleteAllResult =
 export type CreatePreviewInput = {
   /** TemplateResumeData JSON（双语结构化） */
   resumeJson: unknown;
-  /** t1-classic / t2-minimal / t3-sidebar / t4-tech / t5-timeline / t6-academic */
+  /** t1-classic … t12-executive */
   template: string;
   lang?: 'zh' | 'en';
   accent?: string;

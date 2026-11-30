@@ -110,7 +110,7 @@ export function registerConfigProfileIpc(deps: { getMainWindow: () => BrowserWin
 
   /**
    * 设置 profile 的默认简历模板。template === null 清除；否则必须是合法模板 id
-   * （'default' / 't1-classic' / ... / 't6-academic'）。renderer 端调用前后端都做一遍
+   * （'default' / 't1-classic' / ... / 't12-executive'）。renderer 端调用前后端都做一遍
    * 校验，避免 IPC 注入。
    */
   ipcMain.handle('profile:setDefaultTemplate', (_e, id: string, template: string | null) => {

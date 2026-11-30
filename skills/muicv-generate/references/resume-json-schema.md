@@ -1,6 +1,6 @@
 # `*.resume.json` schema
 
-> 给 6 套新模板（t1-classic / t2-minimal / t3-sidebar / t4-tech / t5-timeline / t6-academic）渲染用的**结构化双语**简历数据。schema 来自 [`@muicv/shared`](../../../packages/shared/src/domain/template-resume.ts)，本文件是面向 skill 的人类版本。
+> 给 12 套视觉模板（t1-classic … t12-executive，完整列表见 `TEMPLATE_IDS`）渲染用的**结构化双语**简历数据。排版顺序/密度由渲染端 `planResumeLayout` 自动决定，生成端只需把事实写全。schema 来自 [`@muicv/shared`](../../../packages/shared/src/domain/template-resume.ts)，本文件是面向 skill 的人类版本。
 
 ## 顶层字段
 
@@ -43,7 +43,10 @@
   "email": "you@example.com",        // 可选
   "phone": "+86 138 0000 1234",      // 可选
   "web": "you.studio",               // 可选，纯文本展示，不要 https://
-  "github": "github.com/you"         // 可选
+  "github": "github.com/you",        // 可选
+  "links": [                         // 可选：作品集/公众号/LinkedIn 等，必须 http(s)
+    { "label": "作品集", "url": "https://folio.example.com" }
+  ]
 }
 
 // Experience（必填字段加 ✅）
@@ -79,11 +82,19 @@
   "year": "2025"    // 可选；不写则模板不渲染年份
 }
 
-// Skills
+// Skills（推荐：groups 自由分组）
 {
-  "design": ["Figma", "Sketch"],      // 可选
-  "code": ["TypeScript", "Python"],   // 可选
-  "research": ["User Interviews"]     // 可选，可双语
+  "groups": [
+    { "label": { "zh": "语言", "en": "Languages" }, "items": ["TypeScript", "Python"] },
+    { "label": { "zh": "框架", "en": "Frameworks" }, "items": ["React", "Node.js"] }
+  ]
+}
+
+// Skills（旧三桶，仍兼容；groups 缺省时才用）
+{
+  "design": ["Figma", "Sketch"],
+  "code": ["TypeScript", "Python"],
+  "research": ["User Interviews"]
 }
 
 // Language

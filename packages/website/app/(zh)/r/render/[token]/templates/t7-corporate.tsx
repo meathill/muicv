@@ -1,5 +1,5 @@
 import { pickLang, type TemplateLang, type TemplateResumeData } from '@muicv/shared';
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { sectionLabel } from './kit/labels';
 import type { SectionKind } from './kit/plan';
@@ -170,7 +170,7 @@ export default function T7Corporate({ resume, lang, accent, slots }: T7Props) {
         {plan.order.map((kind) => (
           <section key={kind} className={styles.section}>
             <h2 className={styles.h2}>{sectionLabel(kind, lang)}</h2>
-            <Fragment>{renderSection(kind)}</Fragment>
+            {renderSection(kind)}
           </section>
         ))}
       </div>

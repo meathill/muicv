@@ -1148,3 +1148,22 @@ api 包 tsconfig 没有 DOM lib，函数回调过不了 tsc）。脚本异常不
   模板标题，容易产生"英文标题 + 中文内容"的错配。
 - t4-tech 的英文小写标签（summary/stack/extras）是终端风格设计，中文简历下也是英文 chrome，
   不是缺陷，不要"修"。
+
+## 简历模板弹性适配：plan / kit / 12 套布局（2026-11-30）
+
+- **`kit/plan.ts` 是唯一排版决策源**：section 有无、顺序、密度、变体都由 `planResumeLayout()` 决定；
+  模板只负责把 plan 的 section 放进自己的版式槽位，**不要再在模板里写死顺序或空标题**。
+- **教育前置规则**：无经历，或经历 ≤2 段且教育最年份 > 经历最年份（从 period 提取 4 位年份）→ 教育排到简介后；
+  加 ≤2 限制，避免「工作多年又读 MBA」被误判成应届。
+- **密度阈值**：内容体量加权 `≤900 cozy / ≤1899 normal / ≥1900 compact`，按现有 16 套样例校准；
+  compact 只压间距字号，不裁内容，真实溢出仍由 FitToPage 兜底。
+- **技能统一走 `getSkillGroups()`**：优先 `skills.groups`，旧 `design/code/research` 自动回退并给双语默认标签；
+  t4/t6 保留各自旧标签措辞（code/design/research、编程/设计工具/研究方法）。
+- **schema 可选字段**：`skills.groups`、`contact.links` 是 v1 追加字段，旧 `.resume.json` 零改动可用；
+  links 只允许 http(s)，渲染层输出 URL 文本。
+- **CSS 组织**：t1-t6 仍共用 `templates.module.css`（历史原因，勿再往里加新模板）；
+  t7-t12 各自独立 `tN-*.module.css`，新样式必须走 `TemplatePage`（A4 + 字体 + FitToPage + `data-density`）。
+- **`/dev/template-lab`**：仅 dev 可用（生产 404、noindex），提供 12 样式 × 6 fixture 的纯 A4 目检；
+  fixture 在 `packages/website/lib/render/fixtures`，与 plan 单测共用。
+- **文案约定**：中文不把 t8 叫「ATS 模板」——中文用户把 ATS 理解为筛选系统；用「极简单栏 · 机筛友好」。
+- **照片**：无 `photoUrl` 时 t7/t10 用姓名首字 monogram，不使用假人像；t8/t12 明确不渲染照片。

@@ -98,7 +98,7 @@ curl -X POST "${MUICV_API_BASE}/render" \
 - `resumeJson`（B 路径必填）：`TemplateResumeData` 结构化对象，schema 定义见 `@muicv/shared` 的 `domain/template-resume.ts`
 - `template`：
   - A 路径默认 `default`
-  - B 路径必传 `t1-classic` / `t2-minimal` / `t3-sidebar` / `t4-tech` / `t5-timeline` / `t6-academic` 之一
+  - B 路径必传 `t1-classic` … `t12-executive` 之一（完整矩阵见下方「模板矩阵」；API 的 `JSON_TEMPLATE_IDS` 是唯一来源）
 - `lang`（B 路径可选）：`'zh'` 或 `'en'`。不传时服务端自动用 `resumeJson.lang`（生成端会写），
   都没有才默认 `'zh'`——所以英文简历只要内容里写了 `lang: "en"`，不用额外传参
 - `accent`（B 路径可选）：覆盖模板默认主色，CSS 颜色字符串（如 `oklch(0.42 0.08 270)`）
@@ -136,12 +136,18 @@ PDF 路径：把 `.md` 后缀换成 `.pdf`，和 version 同目录。
 | `t4-tech`     | 技术工程·mono 点缀+项目卡片·雾青     | 工程师 / 开发岗                        | sans+mono |
 | `t5-timeline` | 时间线·垂直轨道串经历·靛蓝           | 经历较多、想强调路径                   | sans     |
 | `t6-academic` | 学术 CV·论文编号·密集衬线·墨红       | 申请学术 / 研究岗、带 publications     | serif    |
+| `t7-corporate` | 商务蓝·深蓝页头+照片/首字·紧凑      | 中文简历、校招、移动端                 | sans     |
+| `t8-ats` | 极简单栏·无照片无图形·高关键词密度      | 机筛/海投、测试、嵌入式                | sans     |
+| `t9-editorial` | 杂志编辑·大衬线名+章节编号+右栏      | 数据/运营叙事                          | serif+sans |
+| `t10-infographic` | 信息图·色块分区+技能点阵+卡片     | 运营/增长、市场                        | sans     |
+| `t11-modern` | 现代双栏·浅色右栏+强调色竖条          | Android/通用现代                       | sans     |
+| `t12-executive` | 高管衬线·资历概述前置+窄日期栏      | 资深、安全/管理倾向                    | serif    |
 
 挑选规则：
 - 用户没指定 → 默认 `default`（向下兼容）
-- 用户素材是 `versions/*.resume.json` → 默认 `t2-minimal`，根据职位类型可主动建议（投技术岗换 `t4-tech`，投学术换 `t6-academic`）
+- 用户素材是 `versions/*.resume.json` → 默认 `t2-minimal`，根据职位类型主动建议：技术岗 `t4-tech`/`t11-modern`，投学术 `t6-academic`，中文/校招 `t7-corporate`，机筛海投 `t8-ats`，数据/运营 `t9-editorial`/`t10-infographic`，资深/管理 `t12-executive`
 - 用户明确说"换个模板 X" → 用 X
-- 模板都是 A4，跨页能力一致，不必担心溢出
+- 模板都是 A4；`planResumeLayout` 会自动处理空 section、应届教育前置与 cozy/normal/compact 密度，不需要为了内容形状换模板；真实溢出仍由 FitToPage 兜底
 
 ## 调用示例
 

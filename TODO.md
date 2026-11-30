@@ -53,6 +53,11 @@
 - ~~biome lint 存量欠账~~ — 2026-10-24 已清零（实际规模 195 处，远超早前"约 20 处"的截断误报；
   决策记录见 DEV_NOTE.md biome 小节）。
 
+## 简历模板方向扩充
+
+- 按 [docs/template-directions.md](./docs/template-directions.md) 的 12 个方向，用 Clarity 点击/搜索数据决定第 2-3 款；
+  当前每个方向先有 1 款（开发 3 款、数据 2 款、移动端 2 款）。
+
 ## UI 组件化后续（2026-11-04 coss ui 接入后剩下的）
 
 - **website 按钮组件化**：website 的按钮仍是 `.btn-press` / `.press` CSS 工具类（globals.css），

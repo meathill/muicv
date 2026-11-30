@@ -97,12 +97,17 @@ pnpm --filter @muicv/api test
 
 ## 添加新简历模板
 
-模板从 2026-04 起改为 React 组件，**位置在 packages/website**，不在本包：
+模板是 packages/website 的 React 组件 + shared 的元数据，**不在本包**。完整流程（2026-11 起）：
 
-1. `packages/website/app/r/render/[token]/templates/<name>.tsx` 新建组件，签名同 `default.tsx`：`(props: { resume: ParsedResume }) => JSX.Element`
-2. 在 `templates/registry.ts` 的 `templates` map 里注册并加到 `TemplateName` 联合类型
-3. 重新部署 packages/website
-4. Skill 调 `/render` 时传 `template: "<name>"`
+1. `packages/shared/src/domain/template-resume.ts`：`TEMPLATE_IDS` 加新 id
+2. `packages/shared/src/domain/template-meta.ts`：补 `TEMPLATE_META` 与 `TEMPLATE_STYLE_LABELS`
+3. `packages/website/app/(zh)/r/render/[token]/templates/kit/plan.ts`：补该样式的 `STYLE_SPECS`
+4. 在 `templates/` 下新建组件 + 独立 CSS Module（走 `TemplatePage`，按 `plan.order` 渲染）
+5. `templates/registry.ts` 的 `jsonTemplates` 注册（TypeScript 会强制穷尽）
+6. 如需公开 SEO 页：在 `packages/shared/src/domain/sample-templates/` 加样例并更新方向分类
+7. 同步 `skills/muicv-render` 矩阵与 `docs/template-directions.md`
+
+`typecheck` / shared + website 测试 / `next build` 是必跑项；PDF 依赖线上 website，部署后验证。
 
 ## 环境变量 / 配置
 

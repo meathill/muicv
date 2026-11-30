@@ -23,7 +23,7 @@ import type { AppEnv } from '../middleware/api-key.ts';
  *
  * 两种 payload 形态（互斥）：
  *   - markdown 路径（向下兼容，老 skill）：`{ markdown: string, template?: 'default' }`
- *   - JSON 路径（新模板）：`{ resumeJson: TemplateResumeData, template: 't1-classic'..'t6-academic', lang?: 'zh'|'en' }`
+ *   - JSON 路径（新模板）：`{ resumeJson: TemplateResumeData, template: 't1-classic'..'t12-executive', lang?: 'zh'|'en' }`
  *
  * 响应：200 application/pdf + PDF bytes / 402 余额不足 / 502 渲染异常。
  *

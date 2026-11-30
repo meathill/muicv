@@ -48,7 +48,7 @@ function publicPreviewUrl(env: CloudflareBindings, token: string): string {
  *
  * Body: {
  *   resumeJson: TemplateResumeData,
- *   template: 't1-classic'..'t6-academic',
+ *   template: 't1-classic'..'t12-executive',
  *   lang?: 'zh' | 'en',
  *   accent?: string,
  *   shareMode?: 'link' | 'public',  // 默认 link
@@ -271,7 +271,7 @@ export async function handlePreviewList(c: Context<AppEnv>): Promise<Response> {
 /**
  * POST /preview/:token/template —— 仅 owner，切模板（可选同时改 lang / accent）。
  *
- * body: { template: 't1-classic'..'t6-academic', lang?: 'zh'|'en', accent?: string | null }
+ * body: { template: 't1-classic'..'t12-executive', lang?: 'zh'|'en', accent?: string | null }
  * 不扣费——只是改 D1 字段，PDF 渲染才扣费。
  */
 export async function handlePreviewTemplate(c: Context<AppEnv>): Promise<Response> {

@@ -76,7 +76,7 @@ export type MediaDeleteAllResult = MediaDeleteAllOk | ApiFailure;
 
 export type CreatePreviewInput = {
   resumeJson: TemplateResumeData;
-  /** t1-classic / t2-minimal / t3-sidebar / t4-tech / t5-timeline / t6-academic */
+  /** t1-classic … t12-executive */
   template: string;
   lang?: TemplateLang;
   accent?: string;
