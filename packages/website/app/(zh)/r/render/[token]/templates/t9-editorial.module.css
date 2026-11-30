@@ -1,0 +1,222 @@
+/* T9 — Editorial：大衬线姓名 + 不对称双栏 + 章节编号 + 引言式摘要。 */
+.t9 {
+  --accent: oklch(0.42 0.08 30);
+  padding: 44px 48px 40px;
+  background: #fcfbf8;
+  color: #1a1a1a;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--accent);
+}
+.identity {
+  min-width: 0;
+}
+.name {
+  font-family: var(--font-serif);
+  font-size: 46px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
+.nameAlt {
+  margin-top: 6px;
+  color: #777068;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-style: italic;
+  letter-spacing: 1px;
+}
+.title {
+  margin-top: 10px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.tagline {
+  margin-top: 6px;
+  color: #4a453f;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 14px;
+  margin-top: 10px;
+  color: #555049;
+  font-size: 10.5px;
+}
+.photo {
+  flex-shrink: 0;
+  width: 84px;
+  height: 84px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #eeeeea;
+  filter: grayscale(1);
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 208px;
+  gap: 30px;
+  margin-top: 20px;
+}
+.main {
+  min-width: 0;
+}
+.section {
+  margin-top: 18px;
+}
+.section:first-child {
+  margin-top: 0;
+}
+.h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+}
+.num {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 1px;
+}
+.lead {
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+  color: #33302c;
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.stack {
+  display: grid;
+  gap: 11px;
+}
+.rowHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.role {
+  font-size: 12.5px;
+}
+.org {
+  margin-left: 8px;
+  color: #5b554d;
+}
+.period {
+  flex-shrink: 0;
+  color: #7a736a;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+.bullets {
+  margin: 4px 0 0;
+  padding-left: 15px;
+  color: #33302c;
+}
+.bullets li {
+  margin-bottom: 2px;
+  line-height: 1.5;
+}
+.stackText {
+  margin-left: 8px;
+  color: var(--accent);
+  font-size: 10.5px;
+}
+.desc {
+  margin-top: 3px;
+  color: #33302c;
+}
+.detail {
+  margin-top: 3px;
+  color: #6c665e;
+  font-size: 10.5px;
+}
+.aside {
+  padding-left: 18px;
+  border-left: 1px solid #ddd6cc;
+}
+.asideSection {
+  margin-top: 16px;
+}
+.asideSection:first-child {
+  margin-top: 0;
+}
+.asideH {
+  margin-bottom: 6px;
+  color: #33302c;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.skillGroups {
+  display: grid;
+  gap: 8px;
+}
+.groupLabel {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.groupItems {
+  color: #33302c;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.sideList {
+  display: grid;
+  gap: 4px;
+  color: #33302c;
+  font-size: 11px;
+}
+.sideList > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sideMeta {
+  color: #7a736a;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+[data-density="compact"] .t9 {
+  padding: 34px 40px 32px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+[data-density="compact"] .name {
+  font-size: 40px;
+}
+[data-density="compact"] .section {
+  margin-top: 12px;
+}
+[data-density="compact"] .stack {
+  gap: 8px;
+}

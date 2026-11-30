@@ -80,12 +80,13 @@ test('assertTemplateResumeData: 缺 name 报错', () => {
   assert.throws(() => assertTemplateResumeData(bad));
 });
 
-test('TEMPLATE_IDS 包含 default + 6 个新模板', () => {
-  assert.equal(TEMPLATE_IDS.length, 7);
+test('TEMPLATE_IDS 包含 default + 12 个可视化模板', () => {
+  assert.equal(TEMPLATE_IDS.length, 13);
   assert.ok(isTemplateId('default'));
   assert.ok(isTemplateId('t1-classic'));
   assert.ok(isTemplateId('t6-academic'));
-  assert.equal(isTemplateId('t7-extra'), false);
+  assert.ok(isTemplateId('t12-executive'));
+  assert.equal(isTemplateId('t99-nope'), false);
 });
 
 test('isJsonTemplateId 排除 default', () => {

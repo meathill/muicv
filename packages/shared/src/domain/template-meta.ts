@@ -22,4 +22,10 @@ export const TEMPLATE_META: Record<JsonTemplateId, TemplateMeta> = {
   't4-tech': { label: 't4 技术', tagline: '雾青 · 工程 / 开发岗' },
   't5-timeline': { label: 't5 时间线', tagline: '靛蓝 · 经历较多' },
   't6-academic': { label: 't6 学术', tagline: '墨红 · 学术 / 研究' },
+  't7-corporate': { label: 't7 商务', tagline: '深蓝页头 · 中文简历 / 校招' },
+  't8-ats': { label: 't8 单栏', tagline: '纯文本 · 机筛友好' },
+  't9-editorial': { label: 't9 编辑', tagline: '杂志排版 · 数据 / 运营' },
+  't10-infographic': { label: 't10 信息图', tagline: '色块分区 · 运营 / 市场' },
+  't11-modern': { label: 't11 现代', tagline: '浅色双栏 · 通用现代' },
+  't12-executive': { label: 't12 高管', tagline: '衬线资历 · 资深 / 管理' },
 };

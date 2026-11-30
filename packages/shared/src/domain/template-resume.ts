@@ -383,6 +383,12 @@ export const TEMPLATE_IDS = [
   't4-tech',
   't5-timeline',
   't6-academic',
+  't7-corporate',
+  't8-ats',
+  't9-editorial',
+  't10-infographic',
+  't11-modern',
+  't12-executive',
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 export function isTemplateId(value: unknown): value is TemplateId {

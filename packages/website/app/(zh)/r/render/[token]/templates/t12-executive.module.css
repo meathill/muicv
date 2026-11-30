@@ -1,0 +1,162 @@
+/* T12 — Executive serif：大衬线姓名、资历概述前置、窄日期栏、无照片、酒红强调。 */
+.t12 {
+  --accent: oklch(0.36 0.08 15);
+  padding: 46px 56px 40px;
+  background: #fffefb;
+  color: #1a1a1a;
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.header {
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--accent);
+}
+.name {
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  line-height: 1.05;
+}
+.nameAlt {
+  margin-left: 10px;
+  color: #6f6a63;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.title {
+  margin-top: 7px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 15px;
+  margin-top: 9px;
+  color: #55504a;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+}
+.section {
+  margin-top: 17px;
+}
+.section:first-of-type {
+  margin-top: 14px;
+}
+.h2 {
+  margin-bottom: 7px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #d9d3ca;
+  color: #33302c;
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.lead {
+  color: #33302c;
+  font-size: 12px;
+  line-height: 1.65;
+  text-align: justify;
+}
+.stack {
+  display: grid;
+  gap: 9px;
+}
+.railRow {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 14px;
+}
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #6f6a63;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  padding-top: 2px;
+}
+.railMeta {
+  color: #8b857c;
+}
+.rowHead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.role {
+  font-size: 12.5px;
+}
+.org {
+  color: #5a554e;
+}
+.bullets {
+  margin: 4px 0 0;
+  padding-left: 15px;
+  color: #33302c;
+  font-family: var(--font-sans);
+  font-size: 11px;
+}
+.bullets li {
+  margin-bottom: 2px;
+  line-height: 1.5;
+}
+.stackText {
+  margin-left: 8px;
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 10px;
+}
+.desc {
+  margin-top: 3px;
+  color: #33302c;
+  font-family: var(--font-sans);
+  font-size: 11px;
+}
+.detail {
+  margin-top: 3px;
+  color: #6f6a63;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+}
+.inlineGroups {
+  display: grid;
+  gap: 3px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+}
+.inlineGroups > div {
+  display: flex;
+  gap: 8px;
+}
+.inlineGroups b {
+  flex-shrink: 0;
+  min-width: 76px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+[data-density="compact"] .t12 {
+  padding: 36px 46px 32px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+[data-density="compact"] .name {
+  font-size: 34px;
+}
+[data-density="compact"] .section {
+  margin-top: 12px;
+}
+[data-density="compact"] .stack {
+  gap: 6px;
+}

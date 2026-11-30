@@ -1,0 +1,199 @@
+/* T7 — Corporate blue：中文简历常见的深色页头 + 证件照位 + 紧凑单栏。 */
+.t7 {
+  --accent: oklch(0.38 0.09 255);
+  font-family: var(--font-sans);
+  color: #1b1b1b;
+  background: #ffffff;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.band {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px 44px 24px;
+  background: var(--accent);
+  color: #ffffff;
+}
+.identity {
+  min-width: 0;
+}
+.name {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1.15;
+}
+.nameAlt {
+  margin-left: 10px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+.title {
+  margin-top: 6px;
+  font-size: 13px;
+  opacity: 0.92;
+}
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 10px;
+  font-size: 10.5px;
+  opacity: 0.85;
+}
+.photo {
+  flex-shrink: 0;
+  width: 92px;
+  height: 122px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 15%);
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.monogram {
+  display: flex;
+  flex-shrink: 0;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 16%);
+  font-size: 30px;
+  font-weight: 600;
+}
+.body {
+  padding: 24px 44px 36px;
+}
+.section {
+  margin-top: 16px;
+}
+.section:first-child {
+  margin-top: 0;
+}
+.h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.h2::before {
+  content: "";
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.summary {
+  color: #333333;
+  text-align: justify;
+}
+.stack {
+  display: grid;
+  gap: 10px;
+}
+.rowHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.role {
+  font-size: 12.5px;
+}
+.org {
+  margin-left: 8px;
+  color: #555555;
+}
+.period {
+  flex-shrink: 0;
+  color: #777777;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bullets {
+  margin: 5px 0 0;
+  padding-left: 16px;
+  color: #333333;
+}
+.bullets li {
+  margin-bottom: 2px;
+  line-height: 1.5;
+}
+.stackText {
+  margin-left: 8px;
+  color: var(--accent);
+  font-size: 10.5px;
+}
+.desc {
+  margin-top: 3px;
+  color: #333333;
+}
+.detail {
+  margin-top: 3px;
+  color: #666666;
+  font-size: 10.5px;
+}
+.skillGrid {
+  display: grid;
+  gap: 6px;
+}
+.skillGroup {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+.skillLabel {
+  color: #666666;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.chips span {
+  padding: 1px 6px;
+  border: 1px solid color-mix(in oklch, var(--accent) 30%, #dddddd);
+  border-radius: 3px;
+  background: color-mix(in oklch, var(--accent) 7%, #ffffff);
+  color: #222222;
+  font-size: 10.5px;
+}
+.inlineList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: #333333;
+}
+
+[data-density="compact"] .t7 {
+  font-size: 11px;
+  line-height: 1.45;
+}
+[data-density="compact"] .body {
+  padding: 16px 36px 28px;
+}
+[data-density="compact"] .section {
+  margin-top: 10px;
+}
+[data-density="compact"] .stack {
+  gap: 7px;
+}

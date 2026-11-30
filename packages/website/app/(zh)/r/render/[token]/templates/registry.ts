@@ -10,6 +10,12 @@ import T3Sidebar from './t3-sidebar';
 import T4Tech from './t4-tech';
 import T5Timeline from './t5-timeline';
 import T6Academic from './t6-academic';
+import T7Corporate from './t7-corporate';
+import T8Ats from './t8-ats';
+import T9Editorial from './t9-editorial';
+import T10Infographic from './t10-infographic';
+import T11Modern from './t11-modern';
+import T12Executive from './t12-executive';
 
 /** 老路径：markdown 字符串 → marked → HTML 注入。 */
 export type MarkdownTemplateProps = { resume: ParsedResume };
@@ -42,4 +48,10 @@ export const jsonTemplates: Record<Exclude<TemplateId, 'default'>, ComponentType
   't4-tech': T4Tech,
   't5-timeline': T5Timeline,
   't6-academic': T6Academic,
+  't7-corporate': T7Corporate,
+  't8-ats': T8Ats,
+  't9-editorial': T9Editorial,
+  't10-infographic': T10Infographic,
+  't11-modern': T11Modern,
+  't12-executive': T12Executive,
 };

@@ -1,0 +1,112 @@
+/* T8 — ATS single column：纯文本、无照片、无图形，字号紧凑、关键词密度高。 */
+.t8 {
+  --accent: oklch(0.35 0.02 250);
+  padding: 44px 52px 40px;
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.header {
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid var(--accent);
+}
+.name {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1.1;
+}
+.nameAlt {
+  margin-left: 8px;
+  color: #555555;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+.title {
+  margin-top: 4px;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 7px;
+  color: #333333;
+  font-size: 10.5px;
+}
+.section {
+  margin-top: 14px;
+}
+.h2 {
+  margin-bottom: 6px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #cccccc;
+  color: #111111;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+.summary {
+  color: #222222;
+  text-align: justify;
+}
+.stack {
+  display: grid;
+  gap: 9px;
+}
+.rowHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.org {
+  color: #444444;
+}
+.meta {
+  color: #666666;
+  font-size: 10.5px;
+}
+.period {
+  flex-shrink: 0;
+  color: #555555;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+.bullets {
+  margin: 4px 0 0;
+  padding-left: 15px;
+}
+.bullets li {
+  margin-bottom: 1px;
+  line-height: 1.48;
+}
+.desc {
+  margin-top: 2px;
+  color: #333333;
+}
+.inlineGroups {
+  display: grid;
+  gap: 2px;
+}
+.inlineGroups b {
+  font-weight: 600;
+}
+
+[data-density="compact"] .t8 {
+  padding: 34px 42px 32px;
+  font-size: 10.5px;
+  line-height: 1.42;
+}
+[data-density="compact"] .section {
+  margin-top: 10px;
+}
+[data-density="compact"] .stack {
+  gap: 6px;
+}

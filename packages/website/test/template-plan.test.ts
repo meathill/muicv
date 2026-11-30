@@ -15,7 +15,20 @@ function loadFixture(name: LayoutFixtureName): TemplateResumeData {
   return LAYOUT_FIXTURES[name];
 }
 
-const STYLE_IDS = ['t1-classic', 't2-minimal', 't3-sidebar', 't4-tech', 't5-timeline', 't6-academic'] as const;
+const STYLE_IDS = [
+  't1-classic',
+  't2-minimal',
+  't3-sidebar',
+  't4-tech',
+  't5-timeline',
+  't6-academic',
+  't7-corporate',
+  't8-ats',
+  't9-editorial',
+  't10-infographic',
+  't11-modern',
+  't12-executive',
+] as const;
 
 test('fixture 均满足 TemplateResumeData', () => {
   for (const name of LAYOUT_FIXTURE_NAMES) {
