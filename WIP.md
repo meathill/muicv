@@ -38,13 +38,6 @@ Phase B 模板库扩充（已完成）：
 - [ ] 部署后跑一次真实 PDF 导出（puppeteer 依赖线上 website）
 - [ ] 上线两周后回放复盘：模板详情浏览、套用点击是否有增量（issue #26 验收）
 
-### 插队任务：模板详情页 SEO（issue #27，2026-11-30）
-
-- [x] 16 款样例 `seoTitle` 去掉写死的 ` - MuiCV`，品牌交回 layout title template；英文压到 ≤51 字符
-- [x] 模板姓名加 `nameHeading` 开关，营销页内嵌预览降级为 `<p>`，详情页只保留模板名一个 H1
-- [x] shared 回归测试：seoTitle 无品牌 + 英文长度上限
-- [ ] push 后线上复核 `/en/templates/ai-engineer` 等页面 title / H1，关闭 issue #27
-
 历史任务：
 
 ### 简历模版：内容自适应 + 英文简历支持（2026-11-06）
