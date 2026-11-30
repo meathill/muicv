@@ -44,3 +44,14 @@ export function computeFitScale(contentHeight: number, pageHeight: number): numb
   if (Math.abs(scale - 1) <= FIT_EPSILON) return 1;
   return scale;
 }
+
+/**
+ * 营销页内嵌预览的整体缩放：A4 固定 794px 宽，容器更窄时等比缩小。
+ * 与上面的 auto-fit 不同，这里缩的是整张纸（CSS zoom），让窄屏看到完整版面而不是被裁切。
+ * 始终向下取整到 4 位小数，保证缩放后的纸宽不超过容器，避免出现 0.0x px 的横向溢出。
+ */
+export function computePreviewZoom(containerWidth: number, pageWidth = PAGE_WIDTH): number {
+  if (!(containerWidth > 0) || !(pageWidth > 0)) return 1;
+  if (containerWidth >= pageWidth) return 1;
+  return Math.floor((containerWidth / pageWidth) * 10000) / 10000;
+}

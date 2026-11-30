@@ -4,6 +4,19 @@
 
 ## 当前进行中
 
+### 模板详情页预览区编辑引导（issue #29，2026-11-30）
+
+背景：Clarity 回放显示用户把 A4 静态预览当可编辑区反复点击（9 次点击 0 转化，apply_click 至今 0）。App 侧没有按模板 id 导入样例的深链，CTA 只能落 `/download`。
+
+- [x] 预览区加「静态预览 · 怎么改？」角标（真 button，骑在纸边不遮正文）
+- [x] 点击预览（且无文本选中）在视口底部弹 toast：静态预览不能编辑 + 下载 App CTA，8 秒/×/Esc 关闭
+- [x] toast 打开上报 Clarity 事件 `preview_edit_hint`，用于验收归因
+- [x] 修复移动端预览被裁切：794px A4 按容器宽度 `zoom` 缩放（computePreviewZoom + ResizeObserver）
+- [x] 预览控制条「在 App 中使用」升级为主按钮；补 en 页文案/链接本地化
+- [x] 预览下方补一条 CTA，覆盖长预览滚动后的转化点（zh/en）
+- [x] 本地 320/390/768/1024/1280 视口目检（无横向溢出）、点击/Esc/拖选、en 页；测试 52 全绿 + typecheck + lint + build
+- [ ] push 后线上验收；验收跟踪（上线两周）：首个真实 apply_click、/templates/* 死点击率下降
+
 ### 清理 muicv 上的 muistory 博客 + /create 兜底跳转（issue #28，2026-11-30）
 
 背景：Ahrefs 报 544 条内部错误 URL，其中 2 条指南内链指向 404 的 `/create`。根因是 muicv 的 `posts` 里混入了 muistory 游戏书博客，正文相对链接 `/create` 只在 muistory.com 有效。

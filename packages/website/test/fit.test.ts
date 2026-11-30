@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { computeFitScale, FIT_HEIGHT_EXP, FIT_MAX_SCALE, FIT_MIN_SCALE, PAGE_HEIGHT } from '../lib/fit.ts';
+import {
+  computeFitScale,
+  computePreviewZoom,
+  FIT_HEIGHT_EXP,
+  FIT_MAX_SCALE,
+  FIT_MIN_SCALE,
+  PAGE_HEIGHT,
+  PAGE_WIDTH,
+} from '../lib/fit.ts';
 
 const H = PAGE_HEIGHT;
 
@@ -58,4 +66,27 @@ test('computeFitScale: 1 页附近的微小溢出也被收进整页（防孤行�
   // 1.005 页 / 2.05 页的孤行页是真实痛点，需要 0.998 / 0.99 的微小 zoom 修正
   assert.ok(Math.abs(computeFitScale(1.005 * H, H) - 0.998) < 0.001, `实际 ${computeFitScale(1.005 * H, H)}`);
   assert.ok(Math.abs(computeFitScale(2.05 * H, H) - 0.99) < 0.001, `实际 ${computeFitScale(2.05 * H, H)}`);
+});
+
+test('computePreviewZoom: 宽容器不缩放', () => {
+  assert.equal(computePreviewZoom(PAGE_WIDTH), 1);
+  assert.equal(computePreviewZoom(PAGE_WIDTH + 300), 1);
+});
+
+test('computePreviewZoom: 窄容器按比例缩小且不超出容器（issue #29）', () => {
+  // 390px 手机：页面 padding 后约 334px 可用
+  const mobile = computePreviewZoom(334);
+  assert.ok(mobile > 0.41 && mobile < 0.43, `实际 ${mobile}`);
+  assert.ok(mobile * PAGE_WIDTH <= 334, `${mobile * PAGE_WIDTH} 超出容器`);
+  // 768px 平板：预览容器约 640px
+  const tablet = computePreviewZoom(640);
+  assert.ok(tablet > 0.8 && tablet < 0.81, `实际 ${tablet}`);
+  assert.ok(tablet * PAGE_WIDTH <= 640);
+});
+
+test('computePreviewZoom: 非法输入返回 1', () => {
+  assert.equal(computePreviewZoom(0), 1);
+  assert.equal(computePreviewZoom(-10), 1);
+  assert.equal(computePreviewZoom(Number.NaN), 1);
+  assert.equal(computePreviewZoom(400, 0), 1);
 });

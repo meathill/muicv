@@ -37,6 +37,7 @@ export function trackClarityEvent(name: string): void {
 /**
  * 关键行为埋点（发给 Clarity）：
  * - template_detail_view：进入 /templates/{slug} 模板详情页
+ * - preview_edit_hint：在模板详情页点击静态预览/角标，弹出「去 App 编辑」提示
  * - apply_click：点击「套用制作」类按钮（跳转 /download）
  * - download_click：其它下载入口点击
  * - signup_click：点击注册入口

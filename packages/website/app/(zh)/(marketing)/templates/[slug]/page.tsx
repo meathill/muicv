@@ -125,9 +125,9 @@ export default async function TemplateDetailPage({ params }: { params: Promise<P
         <div className="space-y-12">
           {/* A4 交互式双语预览器 */}
           <section>
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-[18px] font-extrabold text-ink">实时 A4 简历视窗（支持中英双语即时切换）</h2>
-              <span className="text-[12px] text-mute">可点击上方按钮切换语言或复制 JSON</span>
+              <span className="text-[12px] text-mute">静态预览 · 编辑请在桌面 App 中进行</span>
             </div>
             <div className="flex justify-center rounded-2xl border-2 border-rule bg-paper/70 p-4 md:p-8">
               <TemplatePreviewViewer
@@ -135,6 +135,7 @@ export default async function TemplateDetailPage({ params }: { params: Promise<P
                 resume={template.data}
                 accent={template.accent}
                 initialLang="zh"
+                locale="zh"
               />
             </div>
           </section>

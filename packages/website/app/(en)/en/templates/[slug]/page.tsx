@@ -122,11 +122,11 @@ export default async function EnTemplateDetailPage({ params }: { params: Promise
         <div className="space-y-12">
           {/* Live A4 Viewer */}
           <section>
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-[18px] font-extrabold text-ink">
                 Live A4 Resume Preview (Bilingual English / Chinese)
               </h2>
-              <span className="text-[12px] text-mute">Toggle language or copy raw JSON</span>
+              <span className="text-[12px] text-mute">Static preview · edit in the desktop app</span>
             </div>
             <div className="flex justify-center rounded-2xl border-2 border-rule bg-paper/70 p-4 md:p-8">
               <TemplatePreviewViewer
@@ -134,6 +134,7 @@ export default async function EnTemplateDetailPage({ params }: { params: Promise
                 resume={template.data}
                 accent={template.accent}
                 initialLang="en"
+                locale="en"
               />
             </div>
           </section>
