@@ -212,3 +212,7 @@
 [data-density="compact"] .stack {
   gap: 7px;
 }
+
+.gridSolo {
+  grid-template-columns: minmax(0, 1fr);
+}

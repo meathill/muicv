@@ -164,7 +164,7 @@ export default function T11Modern({ resume, lang, accent, slots }: T11Props) {
         ) : null}
       </header>
 
-      <div className={styles.grid}>
+      <div className={plan.aside.length > 0 ? styles.grid : `${styles.grid} ${styles.gridSolo}`}>
         <main className={styles.main}>
           {plan.order.map((kind) => (
             <section key={kind} className={styles.section}>

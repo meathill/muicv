@@ -159,7 +159,7 @@ export default function T9Editorial({ resume, lang, accent, slots }: T9Props) {
         ) : null}
       </header>
 
-      <div className={styles.grid}>
+      <div className={plan.aside.length > 0 ? styles.grid : `${styles.grid} ${styles.gridSolo}`}>
         <main className={styles.main}>
           {plan.order.map((kind, index) => (
             <section key={kind} className={styles.section}>
