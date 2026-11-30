@@ -1,4 +1,6 @@
-import { pickLang, type TemplateLang, type TemplateResumeData } from '@muicv/shared';
+import { getSkillGroups, pickLang, type TemplateLang, type TemplateResumeData } from '@muicv/shared';
+import { Fragment, type ReactNode } from 'react';
+import { planResumeLayout, type SectionKind } from './kit/plan';
 import type { TemplateSlots } from './registry';
 import { TemplatePage } from './template-helpers';
 import styles from './templates.module.css';
@@ -10,23 +12,101 @@ export type T3Props = {
   slots?: TemplateSlots | undefined;
 };
 
+type MainKind = Extract<SectionKind, 'summary' | 'experience' | 'education' | 'projects'>;
+
+function isMainKind(kind: SectionKind): kind is MainKind {
+  return kind === 'summary' || kind === 'experience' || kind === 'education' || kind === 'projects';
+}
+
 export default function T3Sidebar({ resume, lang, accent, slots }: T3Props) {
   const d = resume;
   const text = (node: Parameters<typeof pickLang<string>>[0]) => pickLang(node, lang) as string;
   const arr = (node: Parameters<typeof pickLang<string[]>>[0]) => pickLang<string[]>(node, lang) as string[];
   const altLang: TemplateLang = lang === 'zh' ? 'en' : 'zh';
   const altName = pickLang(d.name, altLang) as string;
-  // 空内容整体跳过区块（含标题），避免出现"有标题没内容"的空洞版式。
+  const plan = planResumeLayout(d, 't3-sidebar', lang);
+  const skillGroups = getSkillGroups(d, lang);
+  const interestsRaw = pickLang<string[]>(d.interests, lang);
+  const interests = Array.isArray(interestsRaw) ? interestsRaw : [];
   const hasContact = Boolean(
-    d.contact.location || d.contact.email || d.contact.phone || d.contact.web || d.contact.github,
+    d.contact.location ||
+      d.contact.email ||
+      d.contact.phone ||
+      d.contact.web ||
+      d.contact.github ||
+      (d.contact.links?.length ?? 0) > 0,
   );
-  const hasSkills =
-    (d.skills.design?.length ?? 0) > 0 ||
-    (d.skills.code?.length ?? 0) > 0 ||
-    (d.skills.research ? arr(d.skills.research).length > 0 : false);
+  const hasSkills = plan.aside.includes('skills');
+  const mainContent: Record<MainKind, ReactNode> = {
+    summary: (
+      <section className={styles.t3__section}>
+        <h2 className={styles.t3__h2}>{lang === 'en' ? 'Profile' : '个人简介'}</h2>
+        <p className={styles.t3__summary}>{text(d.summary)}</p>
+      </section>
+    ),
+    experience: (
+      <section className={styles.t3__section}>
+        <h2 className={styles.t3__h2}>{lang === 'en' ? 'Experience' : '工作经历'}</h2>
+        <div className={styles.t3__exp}>
+          {d.experience.map((e, i) => (
+            <div key={i}>
+              <div className={styles.t3__expHead}>
+                <span className={styles.t3__expRole}>{text(e.role)}</span>
+                <span className={styles.t3__expOrg}>{text(e.org)}</span>
+                <span className={styles.t3__expMeta}>{e.period}</span>
+              </div>
+              <ul>
+                {arr(e.bullets).map((b, j) => (
+                  <li key={j}>{b}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    ),
+    education: (
+      <section className={styles.t3__section}>
+        <h2 className={styles.t3__h2}>{lang === 'en' ? 'Education' : '教育背景'}</h2>
+        <div className={styles.t3__edu}>
+          {d.education.map((e, i) => (
+            <div key={i}>
+              <div className={styles.t3__eduRow}>
+                <div>
+                  <b>{text(e.school)}</b>
+                  <span className={styles.t3__eduDeg}>{text(e.degree)}</span>
+                </div>
+                <span className={styles.t3__eduMeta}>{e.period}</span>
+              </div>
+              {e.detail ? <div className={styles.t3__eduDetail}>{text(e.detail)}</div> : null}
+            </div>
+          ))}
+        </div>
+      </section>
+    ),
+    projects: (
+      <section className={styles.t3__section}>
+        <h2 className={styles.t3__h2}>{lang === 'en' ? 'Selected Projects' : '代表项目'}</h2>
+        <div className={styles.t3__projects}>
+          {d.projects.map((pr, i) => (
+            <div key={i} className={styles.t3__projRow}>
+              <div className={styles.t3__projHead}>
+                <div>
+                  <b>{text(pr.name)}</b>
+                  {pr.stack ? <span className={styles.t3__projStack}>{pr.stack}</span> : null}
+                </div>
+                {pr.period ? <span className={styles.t3__projPeriod}>{pr.period}</span> : null}
+              </div>
+              <p className={styles.t3__projDesc}>{text(pr.desc)}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    ),
+  };
 
   return (
-    <TemplatePage className={styles.t3} accent={accent}>
+    <TemplatePage className={styles.t3} accent={accent} density={plan.density}>
       <aside className={styles.t3__side}>
         {d.photoUrl ? (
           <div className={styles.t3__photo} data-photo-slot>
@@ -78,6 +158,12 @@ export default function T3Sidebar({ resume, lang, accent, slots }: T3Props) {
                   <span>{d.contact.github}</span>
                 </div>
               ) : null}
+              {(d.contact.links ?? []).map((link) => (
+                <div key={link.url}>
+                  <span className={styles.t3__contactLbl}>{link.label.slice(0, 4)}</span>
+                  <span title={link.label}>{link.url}</span>
+                </div>
+              ))}
             </div>
           </div>
         ) : null}
@@ -85,28 +171,16 @@ export default function T3Sidebar({ resume, lang, accent, slots }: T3Props) {
         {hasSkills ? (
           <div className={styles.t3__sideSec}>
             <div className={styles.t3__sideH}>{lang === 'en' ? 'Skills' : '技能'}</div>
-            {d.skills.design && d.skills.design.length > 0 ? (
-              <div className={styles.t3__skillGroup}>
-                <div className={styles.t3__skillName}>{lang === 'en' ? 'Design' : '设计'}</div>
-                <div className={styles.t3__skillItems}>{d.skills.design.join(' · ')}</div>
+            {skillGroups.map((group, i) => (
+              <div key={i} className={styles.t3__skillGroup}>
+                <div className={styles.t3__skillName}>{group.label}</div>
+                <div className={styles.t3__skillItems}>{group.items.join(' · ')}</div>
               </div>
-            ) : null}
-            {d.skills.code && d.skills.code.length > 0 ? (
-              <div className={styles.t3__skillGroup}>
-                <div className={styles.t3__skillName}>{lang === 'en' ? 'Engineering' : '工程'}</div>
-                <div className={styles.t3__skillItems}>{d.skills.code.join(' · ')}</div>
-              </div>
-            ) : null}
-            {d.skills.research ? (
-              <div className={styles.t3__skillGroup}>
-                <div className={styles.t3__skillName}>{lang === 'en' ? 'Research' : '研究'}</div>
-                <div className={styles.t3__skillItems}>{arr(d.skills.research).join(' · ')}</div>
-              </div>
-            ) : null}
+            ))}
           </div>
         ) : null}
 
-        {d.languages && d.languages.length > 0 ? (
+        {plan.aside.includes('languages') && d.languages && d.languages.length > 0 ? (
           <div className={styles.t3__sideSec}>
             <div className={styles.t3__sideH}>{lang === 'en' ? 'Languages' : '语言'}</div>
             <div className={styles.t3__lang}>
@@ -120,7 +194,7 @@ export default function T3Sidebar({ resume, lang, accent, slots }: T3Props) {
           </div>
         ) : null}
 
-        {d.awards && d.awards.length > 0 ? (
+        {plan.aside.includes('awards') && d.awards && d.awards.length > 0 ? (
           <div className={styles.t3__sideSec}>
             <div className={styles.t3__sideH}>{lang === 'en' ? 'Awards' : '荣誉'}</div>
             <div className={styles.t3__lang}>
@@ -133,75 +207,19 @@ export default function T3Sidebar({ resume, lang, accent, slots }: T3Props) {
             </div>
           </div>
         ) : null}
+
+        {plan.aside.includes('interests') && interests.length > 0 ? (
+          <div className={styles.t3__sideSec}>
+            <div className={styles.t3__sideH}>{lang === 'en' ? 'Interests' : '兴趣'}</div>
+            <div className={styles.t3__skillItems}>{interests.join(' · ')}</div>
+          </div>
+        ) : null}
       </aside>
 
       <main className={styles.t3__main}>
-        <section className={styles.t3__section}>
-          <h2 className={styles.t3__h2}>{lang === 'en' ? 'Profile' : '个人简介'}</h2>
-          <p className={styles.t3__summary}>{text(d.summary)}</p>
-        </section>
-
-        {d.experience.length > 0 ? (
-          <section className={styles.t3__section}>
-            <h2 className={styles.t3__h2}>{lang === 'en' ? 'Experience' : '工作经历'}</h2>
-            <div className={styles.t3__exp}>
-              {d.experience.map((e, i) => (
-                <div key={i}>
-                  <div className={styles.t3__expHead}>
-                    <span className={styles.t3__expRole}>{text(e.role)}</span>
-                    <span className={styles.t3__expOrg}>{text(e.org)}</span>
-                    <span className={styles.t3__expMeta}>{e.period}</span>
-                  </div>
-                  <ul>
-                    {arr(e.bullets).map((b, j) => (
-                      <li key={j}>{b}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        {d.education.length > 0 ? (
-          <section className={styles.t3__section}>
-            <h2 className={styles.t3__h2}>{lang === 'en' ? 'Education' : '教育背景'}</h2>
-            <div className={styles.t3__edu}>
-              {d.education.map((e, i) => (
-                <div key={i}>
-                  <div className={styles.t3__eduRow}>
-                    <div>
-                      <b>{text(e.school)}</b>
-                      <span className={styles.t3__eduDeg}>{text(e.degree)}</span>
-                    </div>
-                    <span className={styles.t3__eduMeta}>{e.period}</span>
-                  </div>
-                  {e.detail ? <div className={styles.t3__eduDetail}>{text(e.detail)}</div> : null}
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        {d.projects.length > 0 ? (
-          <section className={styles.t3__section}>
-            <h2 className={styles.t3__h2}>{lang === 'en' ? 'Selected Projects' : '代表项目'}</h2>
-            <div className={styles.t3__projects}>
-              {d.projects.map((pr, i) => (
-                <div key={i} className={styles.t3__projRow}>
-                  <div className={styles.t3__projHead}>
-                    <div>
-                      <b>{text(pr.name)}</b>
-                      {pr.stack ? <span className={styles.t3__projStack}>{pr.stack}</span> : null}
-                    </div>
-                    {pr.period ? <span className={styles.t3__projPeriod}>{pr.period}</span> : null}
-                  </div>
-                  <p className={styles.t3__projDesc}>{text(pr.desc)}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
+        {plan.order.filter(isMainKind).map((kind) => (
+          <Fragment key={kind}>{mainContent[kind]}</Fragment>
+        ))}
       </main>
     </TemplatePage>
   );

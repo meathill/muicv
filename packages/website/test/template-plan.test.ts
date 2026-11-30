@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import { assertTemplateResumeData, getSkillGroups, type TemplateResumeData } from '@muicv/shared';
-
 import {
   estimateContentWeight,
   getSectionPresence,
@@ -11,25 +9,22 @@ import {
   resolveDensity,
   shouldEducationFirst,
 } from '../app/(zh)/r/render/[token]/templates/kit/plan.ts';
+import { LAYOUT_FIXTURE_NAMES, LAYOUT_FIXTURES, type LayoutFixtureName } from '../lib/render/fixtures/index.ts';
 
-async function loadFixture(name: string): Promise<TemplateResumeData> {
-  const raw = await readFile(new URL(`./fixtures/resumes/${name}.json`, import.meta.url), 'utf8');
-  const parsed: unknown = JSON.parse(raw);
-  assertTemplateResumeData(parsed);
-  return parsed;
+function loadFixture(name: LayoutFixtureName): TemplateResumeData {
+  return LAYOUT_FIXTURES[name];
 }
 
 const STYLE_IDS = ['t1-classic', 't2-minimal', 't3-sidebar', 't4-tech', 't5-timeline', 't6-academic'] as const;
 
-test('fixture 均满足 TemplateResumeData', async () => {
-  for (const name of ['entry-level', 'senior-heavy', 'non-tech-groups', 'academic', 'minimal', 'english']) {
-    const data = await loadFixture(name);
-    assert.doesNotThrow(() => assertTemplateResumeData(data), `fixture ${name} 校验失败`);
+test('fixture 均满足 TemplateResumeData', () => {
+  for (const name of LAYOUT_FIXTURE_NAMES) {
+    assert.doesNotThrow(() => assertTemplateResumeData(LAYOUT_FIXTURES[name]), `fixture ${name} 校验失败`);
   }
 });
 
-test('应届 fixture：教育前置，教育排到经历前', async () => {
-  const data = await loadFixture('entry-level');
+test('应届 fixture：教育前置，教育排到经历前', () => {
+  const data = loadFixture('entry-level');
   const presence = getSectionPresence(data, 'zh');
   assert.equal(shouldEducationFirst(data, presence), true);
 
@@ -40,8 +35,8 @@ test('应届 fixture：教育前置，教育排到经历前', async () => {
   assert.ok(plan.order.indexOf('education') < plan.order.indexOf('experience'));
 });
 
-test('资深 fixture：不前置教育，密度切 compact，经历/项目走 compact 变体', async () => {
-  const data = await loadFixture('senior-heavy');
+test('资深 fixture：不前置教育，密度切 compact，经历/项目走 compact 变体', () => {
+  const data = loadFixture('senior-heavy');
   const plan = planResumeLayout(data, 't1-classic', 'zh');
   assert.equal(plan.educationFirst, false);
   assert.equal(plan.density, 'compact');
@@ -50,8 +45,8 @@ test('资深 fixture：不前置教育，密度切 compact，经历/项目走 co
   assert.ok(plan.order.indexOf('experience') < plan.order.indexOf('education'));
 });
 
-test('非技术技能分组：优先 groups，标签按语言解析；links 参与校验', async () => {
-  const data = await loadFixture('non-tech-groups');
+test('非技术技能分组：优先 groups，标签按语言解析；links 参与校验', () => {
+  const data = loadFixture('non-tech-groups');
   const zh = getSkillGroups(data, 'zh');
   const en = getSkillGroups(data, 'en');
   assert.deepEqual(
@@ -68,15 +63,15 @@ test('非技术技能分组：优先 groups，标签按语言解析；links 参�
   assert.ok(plan.order.includes('skills'));
 });
 
-test('学术 fixture：t6 顺序包含 publications，且排在 projects 前', async () => {
-  const data = await loadFixture('academic');
+test('学术 fixture：t6 顺序包含 publications，且排在 projects 前', () => {
+  const data = loadFixture('academic');
   const plan = planResumeLayout(data, 't6-academic', 'zh');
   assert.ok(plan.order.includes('publications'));
   assert.ok(plan.order.indexOf('publications') < plan.order.indexOf('projects'));
 });
 
-test('极简 fixture：空 section 全部剔除，不产生空标题', async () => {
-  const data = await loadFixture('minimal');
+test('极简 fixture：空 section 全部剔除，不产生空标题', () => {
+  const data = loadFixture('minimal');
   const presence = getSectionPresence(data, 'zh');
   assert.equal(presence.summary, true);
   assert.equal(presence.education, true);
@@ -91,8 +86,8 @@ test('极简 fixture：空 section 全部剔除，不产生空标题', async () 
   assert.deepEqual(plan.aside, []);
 });
 
-test('纯英文 fixture：单语字段也能正确判存在性/密度/技能分组', async () => {
-  const data = await loadFixture('english');
+test('纯英文 fixture：单语字段也能正确判存在性/密度/技能分组', () => {
+  const data = loadFixture('english');
   const presence = getSectionPresence(data, 'en');
   assert.equal(presence.summary, true);
   assert.equal(presence.experience, true);
@@ -104,8 +99,8 @@ test('纯英文 fixture：单语字段也能正确判存在性/密度/技能分�
   assert.ok(estimateContentWeight(data, 'en') > 0);
 });
 
-test('所有样式：order/aside 只含非空 section，侧栏样式把技能/语言/荣誉放 aside', async () => {
-  const data = await loadFixture('senior-heavy');
+test('所有样式：order/aside 只含非空 section，侧栏样式把技能/语言/荣誉放 aside', () => {
+  const data = loadFixture('senior-heavy');
   const presence = getSectionPresence(data, 'zh');
   for (const styleId of STYLE_IDS) {
     const plan = planResumeLayout(data, styleId, 'zh');

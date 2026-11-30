@@ -1440,3 +1440,91 @@
   break-inside: avoid;
   page-break-inside: avoid;
 }
+
+/* ─────────────────────────────────────────
+   Density overrides — plan.ts 选择 cozy/normal/compact
+   仅压间距/字号，不裁内容；normal 为原始视觉。
+   ───────────────────────────────────────── */
+[data-density="compact"] .t1 {
+  font-size: 11px;
+  line-height: 1.42;
+}
+[data-density="compact"] .t1__section {
+  margin-bottom: 12px;
+}
+[data-density="compact"] .t1__expRow {
+  gap: 12px;
+}
+[data-density="compact"] .t1__exp {
+  gap: 10px;
+}
+[data-density="compact"] .t2 {
+  padding: 56px 56px 48px;
+}
+[data-density="compact"] .t2__name {
+  font-size: 40px;
+}
+[data-density="compact"] .t2__top {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+}
+[data-density="compact"] .t2__body {
+  font-size: 15px;
+}
+[data-density="compact"] .t2__section {
+  margin-top: 16px;
+}
+[data-density="compact"] .t2__exp {
+  gap: 12px;
+}
+[data-density="compact"] .t3__main {
+  padding: 32px 30px 26px;
+  font-size: 12px;
+}
+[data-density="compact"] .t3__side {
+  padding-bottom: 24px;
+}
+[data-density="compact"] .t3__sideSec {
+  margin-top: 20px;
+}
+[data-density="compact"] .t3__section {
+  margin-bottom: 14px;
+}
+[data-density="compact"] .t3__exp {
+  gap: 10px;
+}
+[data-density="compact"] .t4 {
+  padding: 36px 44px 32px;
+  font-size: 11.5px;
+}
+[data-density="compact"] .t4__section {
+  margin-bottom: 12px;
+}
+[data-density="compact"] .t4__exp {
+  gap: 9px;
+}
+[data-density="compact"] .t4__projects {
+  gap: 8px;
+}
+[data-density="compact"] .t5 {
+  padding: 40px 48px 36px;
+  font-size: 11.5px;
+}
+[data-density="compact"] .t5__section {
+  margin-bottom: 14px;
+}
+[data-density="compact"] .t5__rail {
+  gap: 10px;
+}
+[data-density="compact"] .t6 {
+  padding: 40px 52px 36px;
+  font-size: 11px;
+  line-height: 1.42;
+}
+[data-density="compact"] .t6__h2 {
+  margin: 10px 0 6px;
+}
+[data-density="compact"] .t6__row {
+  gap: 12px;
+  padding: 2px 0;
+}
