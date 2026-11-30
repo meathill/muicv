@@ -15,7 +15,8 @@
 - [x] 预览控制条「在 App 中使用」升级为主按钮；补 en 页文案/链接本地化
 - [x] 预览下方补一条 CTA，覆盖长预览滚动后的转化点（zh/en）
 - [x] 本地 320/390/768/1024/1280 视口目检（无横向溢出）、点击/Esc/拖选、en 页；测试 52 全绿 + typecheck + lint + build
-- [ ] push 后线上验收；验收跟踪（上线两周）：首个真实 apply_click、/templates/* 死点击率下降
+- [x] push 9866bf6 后 Cloudflare 自动部署；线上 /templates/qa-engineer 复核：390 视口无横向滚动、角标与点击 toast、CTA /download 正常
+- [ ] 验收跟踪（上线两周）：首个真实 apply_click、preview_edit_hint 出现频次、/templates/* 死点击率下降，之后关闭 issue #29
 
 ### 清理 muicv 上的 muistory 博客 + /create 兜底跳转（issue #28，2026-11-30）
 
