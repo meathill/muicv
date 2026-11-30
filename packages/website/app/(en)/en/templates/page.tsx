@@ -1,9 +1,10 @@
 import {
   getSampleTemplates,
+  normalizeTemplateCategory,
   pickLang,
   SAMPLE_RESUME_TEMPLATES,
   TEMPLATE_CATEGORIES,
-  type TemplateCategory,
+  TEMPLATE_STYLE_LABELS,
 } from '@muicv/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -15,27 +16,18 @@ import { JsonLd } from '@/components/json-ld';
 export const revalidate = 3600;
 
 const SITE_URL = 'https://muicv.com';
+const TEMPLATE_COUNT = SAMPLE_RESUME_TEMPLATES.length;
 
 export const metadata: Metadata = pageMetadata({
   locale: 'en',
   path: '/templates',
-  title: 'Developer & Tech Resume Templates Hub (ATS-Optimized)',
-  description:
-    'Free developer resume templates and examples for Software Engineers, Frontend, Backend, Full Stack, AI/ML, Product, Design, and DevOps. Bilingual preview and A4 PDF export.',
+  title: 'Tech, Product & Entry-Level Resume Templates Hub (ATS-Optimized)',
+  description: `Free resume templates and examples for engineering, mobile, QA, security, embedded, AI, data, product, design, DevOps, operations, and new graduates. ${TEMPLATE_COUNT} bilingual templates with clean A4 PDF export.`,
 });
-
-const TEMPLATE_STYLE_LABELS: Record<string, string> = {
-  't1-classic': 'Classic Elegant (2-Column)',
-  't2-minimal': 'Minimal Modern (Clean Lines)',
-  't3-sidebar': 'Sidebar Layout (Skill Focus)',
-  't4-tech': 'Geek Tech (Stack Highlights)',
-  't5-timeline': 'Timeline Style (Progression)',
-  't6-academic': 'Academic & Research',
-};
 
 export default async function EnTemplatesIndexPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
   const resolvedParams = await searchParams;
-  const activeCategory = (resolvedParams.category as TemplateCategory | 'all') || 'all';
+  const activeCategory = normalizeTemplateCategory(resolvedParams.category);
   const templates = getSampleTemplates(activeCategory);
 
   const breadcrumbSchema = {
@@ -50,8 +42,9 @@ export default async function EnTemplatesIndexPage({ searchParams }: { searchPar
   const collectionSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'MuiCV Developer & Tech Resume Templates Hub',
-    description: 'ATS-friendly developer resume templates and examples for software engineers and digital talent.',
+    name: 'MuiCV Tech, Product & Entry-Level Resume Templates Hub',
+    description:
+      'ATS-friendly resume templates and examples across engineering, mobile, QA, security, embedded, AI, data, product, design, DevOps, operations, and entry-level roles.',
     url: `${SITE_URL}/en/templates`,
     hasPart: SAMPLE_RESUME_TEMPLATES.map((item) => ({
       '@type': 'DigitalDocument',
@@ -76,11 +69,12 @@ export default async function EnTemplatesIndexPage({ searchParams }: { searchPar
             Resume Templates Hub
           </p>
           <h1 className="mt-3 max-w-4xl text-[clamp(2.2rem,5vw,3.75rem)] font-extrabold leading-[1.08] tracking-tight text-ink">
-            Public Resume Templates for <Highlight>Software Engineers</Highlight> & Tech Talent.
+            Public Resume Templates for <Highlight>Tech, Product</Highlight> & Entry-Level Talent.
           </h1>
           <p className="mt-6 max-w-2xl text-[16px] leading-[1.7] text-ink-soft">
-            Proven resume samples adapted from real top-tier offers. Packed with quantified impact bullets, clean
-            ATS-friendly structures, and one-click A4 PDF export.
+            Proven samples adapted from real offers, covering engineering, mobile, QA, security, embedded, data,
+            operations, and new graduates. Quantified impact bullets, ATS-friendly structures, and one-click A4 PDF
+            export.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a
@@ -140,7 +134,7 @@ export default async function EnTemplatesIndexPage({ searchParams }: { searchPar
 
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           {templates.map((template) => {
-            const styleLabel = TEMPLATE_STYLE_LABELS[template.templateId] || template.templateId;
+            const styleLabel = TEMPLATE_STYLE_LABELS[template.templateId]?.en ?? template.templateId;
             return (
               <div
                 key={template.slug}

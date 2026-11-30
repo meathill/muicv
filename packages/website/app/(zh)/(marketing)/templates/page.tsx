@@ -1,9 +1,10 @@
 import {
   getSampleTemplates,
+  normalizeTemplateCategory,
   pickLang,
   SAMPLE_RESUME_TEMPLATES,
   TEMPLATE_CATEGORIES,
-  type TemplateCategory,
+  TEMPLATE_STYLE_LABELS,
 } from '@muicv/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -17,27 +18,18 @@ import { pageMetadata } from '../_page-meta';
 export const revalidate = 3600;
 
 const SITE_URL = 'https://muicv.com';
+const TEMPLATE_COUNT = SAMPLE_RESUME_TEMPLATES.length;
 
 export const metadata: Metadata = pageMetadata({
   locale: 'zh',
   path: '/templates',
-  title: '程序员与科技人才简历模板库 · 专为 ATS 与技术面试优化',
-  description:
-    '免费浏览并使用 8 套高质量程序员与技术岗位简历模板（前端、后端架构、全栈、AI大模型、产品经理、UI/UX、数据科学、DevOps）。支持中英双语切换与一键导出 A4 PDF，帮助你更快制作 ATS 友好的专业简历。',
+  title: '技术、互联网与应届生简历模板库 · 专为 ATS 优化',
+  description: `免费浏览并使用 ${TEMPLATE_COUNT} 套高质量简历模板与范文，覆盖开发、移动端、测试、安全、嵌入式、AI、数据、产品、设计、运维、运营与应届生。支持中英双语切换与一键导出 A4 PDF。`,
 });
-
-const TEMPLATE_STYLE_LABELS: Record<string, string> = {
-  't1-classic': '经典优雅 (双栏/顶栏)',
-  't2-minimal': '极简现代 (清爽排版)',
-  't3-sidebar': '侧边信息栏 (突出技能)',
-  't4-tech': '极客科技 (技术栈高亮)',
-  't5-timeline': '时间轴风格 (经历演进)',
-  't6-academic': '学术研究 (论文与著作)',
-};
 
 export default async function TemplatesIndexPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
   const resolvedParams = await searchParams;
-  const activeCategory = (resolvedParams.category as TemplateCategory | 'all') || 'all';
+  const activeCategory = normalizeTemplateCategory(resolvedParams.category);
   const templates = getSampleTemplates(activeCategory);
 
   const breadcrumbSchema = {
@@ -52,8 +44,9 @@ export default async function TemplatesIndexPage({ searchParams }: { searchParam
   const collectionSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'MuiCV 程序员与科技人才简历模板库',
-    description: '涵盖前端、后端、全栈、AI、产品、设计等技术岗位的 ATS 优化简历模板与范文。',
+    name: 'MuiCV 技术、互联网与应届生简历模板库',
+    description:
+      '涵盖开发、移动端、测试、安全、嵌入式、AI、数据、产品、设计、运维、运营与应届生的 ATS 优化简历模板与范文。',
     url: `${SITE_URL}/templates`,
     hasPart: SAMPLE_RESUME_TEMPLATES.map((item) => ({
       '@type': 'DigitalDocument',
@@ -78,11 +71,11 @@ export default async function TemplatesIndexPage({ searchParams }: { searchParam
             Resume Templates Hub
           </p>
           <h1 className="mt-3 max-w-4xl text-[clamp(2.2rem,5vw,3.75rem)] font-extrabold leading-[1.08] tracking-tight text-ink">
-            为程序员与数字化人才打造的 <Highlight>公开简历模板库</Highlight>。
+            为技术人、互联网从业者与应届生打造的 <Highlight>公开简历模板库</Highlight>。
           </h1>
           <p className="mt-6 max-w-2xl text-[16px] leading-[1.7] text-ink-soft">
-            脱敏自真实大厂 Offer 履历，内置 React、Go、AI 大模型、SaaS 产品等深度量化案例。支持中英双语即时切换、ATS
-            关键词智能适配与标准 A4 PDF 导出。
+            脱敏自真实 Offer 履历，覆盖开发、移动端、测试、安全、嵌入式、数据、运营与校招等方向，内置可复用的量化案例与
+            ATS 关键词。支持中英双语即时切换、自动排版与标准 A4 PDF 导出。
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a
@@ -142,7 +135,7 @@ export default async function TemplatesIndexPage({ searchParams }: { searchParam
 
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           {templates.map((template) => {
-            const styleLabel = TEMPLATE_STYLE_LABELS[template.templateId] || template.templateId;
+            const styleLabel = TEMPLATE_STYLE_LABELS[template.templateId]?.zh ?? template.templateId;
             return (
               <div
                 key={template.slug}

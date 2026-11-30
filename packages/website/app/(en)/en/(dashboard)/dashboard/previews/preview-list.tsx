@@ -1,5 +1,6 @@
 'use client';
 
+import { isJsonTemplateId, TEMPLATE_STYLE_LABELS } from '@muicv/shared';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition } from 'react';
 
@@ -24,14 +25,9 @@ function formatSize(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-const TEMPLATE_LABELS: Record<string, string> = {
-  't1-classic': 'Classic',
-  't2-minimal': 'Minimal',
-  't3-sidebar': 'Sidebar',
-  't4-tech': 'Tech',
-  't5-timeline': 'Timeline',
-  't6-academic': 'Academic CV',
-};
+function templateLabel(id: string): string {
+  return isJsonTemplateId(id) ? TEMPLATE_STYLE_LABELS[id].en : id;
+}
 
 export function PreviewList({ items }: { items: PreviewListItem[] }) {
   if (items.length === 0) {
@@ -75,7 +71,7 @@ function PreviewRow({ item }: { item: PreviewListItem }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-md bg-fluff px-2 py-0.5 font-mono text-[12px] font-bold text-yellow-deep">
-              {TEMPLATE_LABELS[item.template] ?? item.template}
+              {templateLabel(item.template)}
             </span>
             <span className="font-mono text-[12px] uppercase tracking-wider text-mute">{item.lang}</span>
             <StatusBadge status={item.status} />

@@ -4,6 +4,7 @@ import {
   insufficientBalanceError,
   isJsonTemplateId,
   isTemplateLang,
+  JSON_TEMPLATE_IDS,
   PDF_RENDER_COST,
   type TemplateLang,
   type TemplateResumeData,
@@ -40,8 +41,7 @@ export async function handleRender(c: Context<AppEnv>): Promise<Response> {
     if (typeof payload.template !== 'string' || !isJsonTemplateId(payload.template)) {
       return c.json(
         {
-          error:
-            'JSON 路径下 `template` 必填且必须是 t1-classic / t2-minimal / t3-sidebar / t4-tech / t5-timeline / t6-academic 之一',
+          error: `JSON 路径下 \`template\` 必填且必须是 ${JSON_TEMPLATE_IDS.join(' / ')} 之一`,
         },
         400,
       );

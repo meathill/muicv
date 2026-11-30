@@ -1,4 +1,4 @@
-import { getSampleTemplateBySlug, pickLang, SAMPLE_RESUME_TEMPLATES } from '@muicv/shared';
+import { getSampleTemplateBySlug, pickLang, SAMPLE_RESUME_TEMPLATES, TEMPLATE_STYLE_LABELS } from '@muicv/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -64,7 +64,10 @@ export default async function EnTemplateDetailPage({ params }: { params: Promise
     keywords: template.atsKeywords.join(', '),
   };
 
-  const relatedTemplates = SAMPLE_RESUME_TEMPLATES.filter((item) => item.slug !== template.slug).slice(0, 2);
+  const relatedTemplates = [
+    ...SAMPLE_RESUME_TEMPLATES.filter((item) => item.slug !== template.slug && item.category === template.category),
+    ...SAMPLE_RESUME_TEMPLATES.filter((item) => item.slug !== template.slug && item.category !== template.category),
+  ].slice(0, 3);
 
   return (
     <MarketingShell locale="en">
@@ -83,7 +86,7 @@ export default async function EnTemplateDetailPage({ params }: { params: Promise
               className="rounded-md px-2.5 py-1 text-[11px] font-extrabold text-white"
               style={{ backgroundColor: template.accent }}
             >
-              Layout: {template.templateId}
+              Layout: {TEMPLATE_STYLE_LABELS[template.templateId]?.en ?? template.templateId}
             </span>
             <span className="font-mono text-[12px] uppercase text-mute">
               {pickLang(template.data.name, 'en')} · {pickLang(template.data.title, 'en')}
@@ -172,7 +175,7 @@ export default async function EnTemplateDetailPage({ params }: { params: Promise
           {/* Related Templates */}
           <section className="border-t border-rule pt-10">
             <h3 className="text-[16px] font-extrabold text-ink">Explore More Roles & Layouts:</h3>
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="mt-4 grid gap-4 md:grid-cols-3">
               {relatedTemplates.map((item) => (
                 <Link
                   key={item.slug}

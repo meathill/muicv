@@ -1,4 +1,4 @@
-import { getSampleTemplateBySlug, pickLang, SAMPLE_RESUME_TEMPLATES } from '@muicv/shared';
+import { getSampleTemplateBySlug, pickLang, SAMPLE_RESUME_TEMPLATES, TEMPLATE_STYLE_LABELS } from '@muicv/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -66,8 +66,11 @@ export default async function TemplateDetailPage({ params }: { params: Promise<P
     keywords: template.atsKeywords.join(', '),
   };
 
-  // 获取同类或推荐的其他模板
-  const relatedTemplates = SAMPLE_RESUME_TEMPLATES.filter((item) => item.slug !== template.slug).slice(0, 2);
+  // 相关模板优先同方向，再补其他；取 3 个增加内链密度。
+  const relatedTemplates = [
+    ...SAMPLE_RESUME_TEMPLATES.filter((item) => item.slug !== template.slug && item.category === template.category),
+    ...SAMPLE_RESUME_TEMPLATES.filter((item) => item.slug !== template.slug && item.category !== template.category),
+  ].slice(0, 3);
 
   return (
     <MarketingShell locale="zh">
@@ -86,7 +89,7 @@ export default async function TemplateDetailPage({ params }: { params: Promise<P
               className="rounded-md px-2.5 py-1 text-[11px] font-extrabold text-white"
               style={{ backgroundColor: template.accent }}
             >
-              版式: {template.templateId}
+              版式: {TEMPLATE_STYLE_LABELS[template.templateId]?.zh ?? template.templateId}
             </span>
             <span className="font-mono text-[12px] uppercase text-mute">
               {pickLang(template.data.name, 'zh')} · {pickLang(template.data.title, 'zh')}
@@ -172,8 +175,8 @@ export default async function TemplateDetailPage({ params }: { params: Promise<P
 
           {/* 推荐其他岗位模板 */}
           <section className="border-t border-rule pt-10">
-            <h3 className="text-[16px] font-extrabold text-ink">浏览更多技术岗位简历模板：</h3>
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <h3 className="text-[16px] font-extrabold text-ink">浏览更多简历模板：</h3>
+            <div className="mt-4 grid gap-4 md:grid-cols-3">
               {relatedTemplates.map((item) => (
                 <Link
                   key={item.slug}

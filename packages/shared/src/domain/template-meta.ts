@@ -29,3 +29,22 @@ export const TEMPLATE_META: Record<JsonTemplateId, TemplateMeta> = {
   't11-modern': { label: 't11 现代', tagline: '浅色双栏 · 通用现代' },
   't12-executive': { label: 't12 高管', tagline: '衬线资历 · 资深 / 管理' },
 };
+
+/**
+ * 营销页 / dashboard 使用的本地化样式标签。
+ * 与 TEMPLATE_META 的短名分开：短名给选择器，这里给用户看的完整描述。
+ */
+export const TEMPLATE_STYLE_LABELS: Record<JsonTemplateId, { zh: string; en: string }> = {
+  't1-classic': { zh: '经典优雅 (双栏/顶栏)', en: 'Classic Elegant (2-Column)' },
+  't2-minimal': { zh: '极简现代 (清爽排版)', en: 'Minimal Modern (Clean Lines)' },
+  't3-sidebar': { zh: '侧边信息栏 (突出技能)', en: 'Sidebar Layout (Skill Focus)' },
+  't4-tech': { zh: '极客科技 (技术栈高亮)', en: 'Geek Tech (Stack Highlights)' },
+  't5-timeline': { zh: '时间轴风格 (经历演进)', en: 'Timeline Style (Progression)' },
+  't6-academic': { zh: '学术研究 (论文与著作)', en: 'Academic & Research' },
+  't7-corporate': { zh: '商务蓝 (中文简历)', en: 'Corporate Blue (CN Resume)' },
+  't8-ats': { zh: '极简单栏 (机筛友好)', en: 'ATS One-Column (Parser-Friendly)' },
+  't9-editorial': { zh: '杂志编辑 (章节编号)', en: 'Editorial (Numbered Sections)' },
+  't10-infographic': { zh: '信息图 (色块与点阵)', en: 'Infographic (Blocks & Dots)' },
+  't11-modern': { zh: '现代双栏 (浅色右栏)', en: 'Modern Two-Column' },
+  't12-executive': { zh: '高管衬线 (资历前置)', en: 'Executive Serif' },
+};

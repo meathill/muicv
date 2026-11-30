@@ -4,6 +4,7 @@ import {
   insufficientBalanceError,
   isJsonTemplateId,
   isTemplateLang,
+  JSON_TEMPLATE_IDS,
   PDF_RENDER_COST,
   type TemplateLang,
   type TemplateResumeData,
@@ -67,7 +68,7 @@ export async function handlePreviewCreate(c: Context<AppEnv>): Promise<Response>
   if (typeof payload.template !== 'string' || !isJsonTemplateId(payload.template)) {
     return c.json(
       {
-        error: '`template` 必须是 t1-classic / t2-minimal / t3-sidebar / t4-tech / t5-timeline / t6-academic 之一',
+        error: `\`template\` 必须是 ${JSON_TEMPLATE_IDS.join(' / ')} 之一`,
       },
       400,
     );
@@ -282,7 +283,7 @@ export async function handlePreviewTemplate(c: Context<AppEnv>): Promise<Respons
   if (typeof payload.template !== 'string' || !isJsonTemplateId(payload.template)) {
     return c.json(
       {
-        error: '`template` 必须是 t1-classic / t2-minimal / t3-sidebar / t4-tech / t5-timeline / t6-academic 之一',
+        error: `\`template\` 必须是 ${JSON_TEMPLATE_IDS.join(' / ')} 之一`,
       },
       400,
     );
