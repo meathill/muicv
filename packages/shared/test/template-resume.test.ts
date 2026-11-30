@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import {
   assertTemplateResumeData,
+  getSkillGroups,
   hasBilingualSide,
   isJsonTemplateId,
   isTemplateId,
@@ -154,4 +155,83 @@ test('hasBilingualSide: 只有 en 边时 zh 为 false', () => {
 
 test('schema version 常量与样本一致', () => {
   assert.equal(sample().schemaVersion, TEMPLATE_RESUME_SCHEMA_VERSION);
+});
+
+test('getSkillGroups: 优先 groups，并按当前语言取标签、剔除空项', () => {
+  const data = sample();
+  data.skills.groups = [
+    { label: { zh: '测试工具', en: 'Testing' }, items: ['Playwright', ' ', 'Pytest'] },
+    { label: { zh: '安全合规', en: 'Security' }, items: [] },
+    { label: { zh: '', en: '' }, items: ['ignored'] },
+  ];
+  assert.deepEqual(getSkillGroups(data, 'zh'), [{ label: '测试工具', items: ['Playwright', 'Pytest'] }]);
+  assert.deepEqual(getSkillGroups(data, 'en'), [{ label: 'Testing', items: ['Playwright', 'Pytest'] }]);
+});
+
+test('getSkillGroups: 无 groups 时回退旧三桶并给双语默认标签', () => {
+  const data = sample();
+  data.skills = { design: ['Figma'], code: ['TS'], research: { zh: ['用户研究'], en: ['UX Research'] } };
+  assert.deepEqual(getSkillGroups(data, 'zh'), [
+    { label: '设计', items: ['Figma'] },
+    { label: '工程', items: ['TS'] },
+    { label: '研究', items: ['用户研究'] },
+  ]);
+  assert.deepEqual(getSkillGroups(data, 'en'), [
+    { label: 'Design', items: ['Figma'] },
+    { label: 'Engineering', items: ['TS'] },
+    { label: 'Research', items: ['UX Research'] },
+  ]);
+});
+
+test('getSkillGroups: groups 全为空时仍回退旧三桶', () => {
+  const data = sample();
+  data.skills = { code: ['Go'], groups: [{ label: { zh: '空组', en: 'Empty' }, items: [] }] };
+  assert.deepEqual(getSkillGroups(data, 'zh'), [{ label: '工程', items: ['Go'] }]);
+});
+
+test('assertTemplateResumeData: skills.groups 合法通过，坏数据报错', () => {
+  const good = sample();
+  good.skills.groups = [{ label: { zh: '运营数据', en: 'Ops & Data' }, items: ['SQL', 'A/B 测试'] }];
+  assert.doesNotThrow(() => assertTemplateResumeData(good));
+
+  const badItems = sample();
+  badItems.skills.groups = [{ label: { zh: '组' }, items: 'not-array' } as never];
+  assert.throws(() => assertTemplateResumeData(badItems), /skills\.groups\[0\]\.items/);
+
+  const badLabel = sample();
+  badLabel.skills.groups = [{ items: ['x'] } as never];
+  assert.throws(() => assertTemplateResumeData(badLabel), /skills\.groups\[0\]\.label/);
+});
+
+test('assertTemplateResumeData: contact.links 合法通过，非 http(s) 报错', () => {
+  const good = sample();
+  good.contact.links = [
+    { label: '作品集', url: 'https://portfolio.example.com' },
+    { label: 'GitHub', url: 'http://github.com/example' },
+  ];
+  assert.doesNotThrow(() => assertTemplateResumeData(good));
+
+  const badUrl = sample();
+  badUrl.contact.links = [{ label: 'x', url: 'javascript:alert(1)' }];
+  assert.throws(() => assertTemplateResumeData(badUrl), /contact\.links\[0\]\.url/);
+
+  const badLabel = sample();
+  badLabel.contact.links = [{ label: '  ', url: 'https://a.dev' }];
+  assert.throws(() => assertTemplateResumeData(badLabel), /contact\.links\[0\]\.label/);
+});
+
+test('hasBilingualSide: skills.groups 的标签也算双语内容', () => {
+  const enOnly: TemplateResumeData = {
+    schemaVersion: 1,
+    name: 'Ling Wei',
+    title: 'Designer',
+    contact: { location: 'Shanghai', email: 'a@b.com' },
+    summary: 'One line.',
+    experience: [{ org: 'Acme', role: 'Designer', period: '2024', bullets: ['x'] }],
+    education: [{ school: 'MIT', degree: 'BS', period: '2020-2024' }],
+    projects: [{ name: 'Project', desc: 'desc' }],
+    skills: { groups: [{ label: { en: 'Tools' }, items: ['TS'] }] },
+  };
+  assert.equal(hasBilingualSide(enOnly, 'zh'), false);
+  assert.equal(hasBilingualSide(enOnly, 'en'), true);
 });

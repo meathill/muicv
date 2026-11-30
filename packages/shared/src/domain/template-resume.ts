@@ -13,12 +13,19 @@
 
 export type Bilingual<T = string> = T | { zh: T; en: T };
 
+/** 自定义链接（作品集 / 公众号 / LinkedIn 等）；旧 web/github 字段继续保留。 */
+export type TemplateResumeLink = {
+  label: string;
+  url: string;
+};
+
 export type TemplateResumeContact = {
   location?: Bilingual;
   email?: string;
   phone?: string;
   web?: string;
   github?: string;
+  links?: TemplateResumeLink[];
 };
 
 export type TemplateResumeExperience = {
@@ -51,10 +58,18 @@ export type TemplateResumePublication = {
   year?: string;
 };
 
+/** 自由命名的技能分组，如「测试工具」「安全合规」「运营数据」。 */
+export type TemplateResumeSkillGroup = {
+  label: Bilingual;
+  items: string[];
+};
+
 export type TemplateResumeSkills = {
   design?: string[];
   code?: string[];
   research?: Bilingual<string[]>;
+  /** 存在时模板优先渲染 groups；旧 design/code/research 仅作回退，保证老 JSON 兼容。 */
+  groups?: TemplateResumeSkillGroup[];
 };
 
 export type TemplateResumeLanguage = {
@@ -182,6 +197,21 @@ export function assertTemplateResumeData(input: unknown): asserts input is Templ
       throw new TemplateResumeValidationError(`$.contact.${k}`, '应为 string');
     }
   }
+  if (input.contact.links !== undefined) {
+    if (!Array.isArray(input.contact.links)) {
+      throw new TemplateResumeValidationError('$.contact.links', '应为数组');
+    }
+    input.contact.links.forEach((link, i) => {
+      if (!isObject(link)) throw new TemplateResumeValidationError(`$.contact.links[${i}]`, '应为对象');
+      if (typeof link.label !== 'string' || link.label.trim() === '') {
+        throw new TemplateResumeValidationError(`$.contact.links[${i}].label`, '应为非空 string');
+      }
+      // 只允许 http(s)，渲染层可能输出成 <a href>，避免 javascript: 之类注入。
+      if (typeof link.url !== 'string' || !/^https?:\/\//i.test(link.url)) {
+        throw new TemplateResumeValidationError(`$.contact.links[${i}].url`, '应为 http(s) URL');
+      }
+    });
+  }
   assertBilingual(input.summary, '$.summary');
 
   if (!Array.isArray(input.experience)) throw new TemplateResumeValidationError('$.experience', '应为数组');
@@ -241,6 +271,18 @@ export function assertTemplateResumeData(input: unknown): asserts input is Templ
     }
   }
   if (input.skills.research !== undefined) assertBilingual(input.skills.research, '$.skills.research', true);
+  if (input.skills.groups !== undefined) {
+    if (!Array.isArray(input.skills.groups)) {
+      throw new TemplateResumeValidationError('$.skills.groups', '应为数组');
+    }
+    input.skills.groups.forEach((group, i) => {
+      if (!isObject(group)) throw new TemplateResumeValidationError(`$.skills.groups[${i}]`, '应为对象');
+      assertBilingual(group.label, `$.skills.groups[${i}].label`);
+      if (!Array.isArray(group.items) || !group.items.every((item) => typeof item === 'string')) {
+        throw new TemplateResumeValidationError(`$.skills.groups[${i}].items`, '应为 string[]');
+      }
+    });
+  }
 
   if (input.languages !== undefined) {
     if (!Array.isArray(input.languages)) throw new TemplateResumeValidationError('$.languages', '应为数组');
@@ -284,11 +326,52 @@ export function hasBilingualSide(data: TemplateResumeData, lang: TemplateLang): 
     ...data.projects.flatMap((p) => [p.name, p.desc]),
     ...(data.publications ?? []).map((p) => p.title),
     data.skills.research,
+    ...(data.skills.groups ?? []).map((g) => g.label),
     ...(data.languages ?? []).flatMap((lg) => [lg.name, lg.level]),
     ...(data.awards ?? []).map((a) => a.title),
     data.interests,
   ];
   return nodes.some((n) => isObject(n) && typeof n[lang] !== 'undefined');
+}
+
+/** 技能分组渲染前的统一形态：标签已取好当前语言，空分组已剔除。 */
+export type ResolvedSkillGroup = {
+  label: string;
+  items: string[];
+};
+
+/** 旧三桶的默认标签；skills.groups 缺省时才用。 */
+const LEGACY_SKILL_LABELS = {
+  design: { zh: '设计', en: 'Design' },
+  code: { zh: '工程', en: 'Engineering' },
+  research: { zh: '研究', en: 'Research' },
+} as const satisfies Record<'design' | 'code' | 'research', { zh: string; en: string }>;
+
+/**
+ * 统一技能分组：优先 `skills.groups`（自由命名），否则回退旧的 design/code/research 三桶。
+ * 过滤空标签 / 空 items，保证模板不会渲染「有标题没内容」的分组。
+ */
+export function getSkillGroups(data: TemplateResumeData, lang: TemplateLang): ResolvedSkillGroup[] {
+  const groups = (data.skills.groups ?? [])
+    .map((group) => ({
+      label: (pickLang(group.label, lang) as string).trim(),
+      items: group.items.map((item) => item.trim()).filter(Boolean),
+    }))
+    .filter((group) => group.label.length > 0 && group.items.length > 0);
+  if (groups.length > 0) return groups;
+
+  const legacy: ResolvedSkillGroup[] = [];
+  for (const key of ['design', 'code'] as const) {
+    const items = (data.skills[key] ?? []).map((item) => item.trim()).filter(Boolean);
+    if (items.length > 0) legacy.push({ label: LEGACY_SKILL_LABELS[key][lang], items });
+  }
+  if (data.skills.research) {
+    const items = (pickLang<string[]>(data.skills.research, lang) as string[])
+      .map((item) => item.trim())
+      .filter(Boolean);
+    if (items.length > 0) legacy.push({ label: LEGACY_SKILL_LABELS.research[lang], items });
+  }
+  return legacy;
 }
 
 /** 模板 id 的字符串字面量集合 —— 给 API / 注册表共用。 */

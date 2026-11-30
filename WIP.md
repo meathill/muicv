@@ -1,8 +1,42 @@
 # WIP：Mui简历开发计划
 
-最后更新：2026-11-10
+最后更新：2026-11-30
 
 ## 当前进行中
+
+### 简历模板弹性适配 + 模板库扩充（issue #26，2026-11-30）
+
+背景：现有 6 套模板是照 8 个样例人设雕的整块版式——section 顺序写死、空内容仍出标题、
+技能锁死 design/code/research 三桶、密度固定、模板与样例强绑定。目标是模板 = 样式
+recipe + 可组合 section 组件 + 自动排版计划，任何合法简历都能排好；同时新增 6 套视觉
+布局与 8 款岗位样例，覆盖 issue 要的长尾关键词。
+
+Phase A 弹性架构（先做，独立验收）：
+
+- [ ] WIP 落盘 + 四包基线测试（shared 130 / website 40 / api 211 / app 222 + typecheck）
+- [ ] schema 加 `skills.groups` / `contact.links` + `getSkillGroups()` + 校验 + 单测
+- [ ] `templates/kit/`：Header / Summary / Experience / Projects / Education / Skills /
+      Extras / SectionHeading（各 2-4 variant）
+- [ ] `plan.ts` 纯函数：空 section 剔除、教育前置、cozy/normal/compact 密度、变体选择 + 单测
+- [ ] fixture：应届 / 资深重内容 / 非技术分组 / 学术 / 极简 / 纯英文
+- [ ] 逐套迁移 t1→t6（DOM/class 保真，每套截图对比，单独提交）
+- [ ] 开发态 `/dev/template-lab`（noindex，生产 404）：12 样式 × 6 fixture
+- [ ] Phase A 回归：四包测试 + typecheck + lint + build + 8 个详情页浏览器验收
+
+Phase B 模板库扩充：
+
+- [ ] 6 套新样式：t7-corporate / t8-ats / t9-editorial / t10-infographic /
+      t11-modern / t12-executive
+- [ ] 8 款样例：qa-engineer / android-developer / ios-developer / security-engineer /
+      embedded-engineer / data-analyst / growth-operator / fresh-graduate
+- [ ] `sample-templates` 按 slug 拆文件；分类收敛 12 方向 + 未知分类回退 all
+- [ ] `TEMPLATE_STYLE_LABELS` 收敛 shared，替换 4 处重复 map + 详情页裸 ID
+- [ ] 中英营销页动态数量/定位文案；相关模板同方向优先取 3；API 硬编码 ID 列表收敛
+- [ ] 内容不变量测试 + plan fixture 覆盖新形状
+- [ ] 文档：docs/template-directions.md、DEV_NOTE、skills、API README/DEPLOYMENT
+- [ ] 最终回归 + 浏览器验收；push 后 CI 部署复核（Clarity/sitemap/PDF）
+
+历史任务：
 
 ### 简历模版：内容自适应 + 英文简历支持（2026-11-06）
 
