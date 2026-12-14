@@ -16,7 +16,9 @@
 - [x] 预览下方补一条 CTA，覆盖长预览滚动后的转化点（zh/en）
 - [x] 本地 320/390/768/1024/1280 视口目检（无横向溢出）、点击/Esc/拖选、en 页；测试 52 全绿 + typecheck + lint + build
 - [x] push 9866bf6 后 Cloudflare 自动部署；线上 /templates/qa-engineer 复核：390 视口无横向滚动、角标与点击 toast、CTA /download 正常
-- [ ] 验收跟踪（上线两周）：首个真实 apply_click、preview_edit_hint 出现频次、/templates/* 死点击率下降，之后关闭 issue #29
+- [x] 两周验收（2026-12-14，Clarity 12-01~15 窗口）：apply_click 3 sessions（Dec 8，均为修复后；1 个会话同时触发 preview_edit_hint = hint→apply 漏斗打通）；preview_edit_hint 4 sessions
+- 验收口径修正：Clarity 会把「点击静态简历文本」一律记为 dead click，即使 toast 已弹出（devops-sre 热图截图含提示且同会话有 hint 事件，仍计 6 次死点击），所以「死点击率下降」不适用于本修复，以 apply_click / preview_edit_hint 漏斗为准
+- [ ] 用户确认后关闭 issue #29（附两周数据与口径说明）
 
 ### 简历模板弹性适配 + 模板库扩充（issue #26，2026-11-30）
 
