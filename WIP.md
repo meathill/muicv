@@ -18,7 +18,7 @@
 - [x] push 9866bf6 后 Cloudflare 自动部署；线上 /templates/qa-engineer 复核：390 视口无横向滚动、角标与点击 toast、CTA /download 正常
 - [x] 两周验收（2026-12-14，Clarity 12-01~15 窗口）：apply_click 3 sessions（Dec 8，均为修复后；1 个会话同时触发 preview_edit_hint = hint→apply 漏斗打通）；preview_edit_hint 4 sessions
 - 验收口径修正：Clarity 会把「点击静态简历文本」一律记为 dead click，即使 toast 已弹出（devops-sre 热图截图含提示且同会话有 hint 事件，仍计 6 次死点击），所以「死点击率下降」不适用于本修复，以 apply_click / preview_edit_hint 漏斗为准
-- [ ] 用户确认后关闭 issue #29（附两周数据与口径说明）
+- [x] 用户确认后关闭 issue #29（附两周数据与口径说明，已关闭）
 
 ### 简历模板弹性适配 + 模板库扩充（issue #26，2026-11-30）
 
