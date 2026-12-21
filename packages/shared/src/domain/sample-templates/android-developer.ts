@@ -9,7 +9,7 @@ const template: SampleResumeTemplate = {
   role: { zh: 'Android 高级开发工程师', en: 'Senior Android Developer' },
   summary: {
     zh: '面向 Android 高级开发与移动端架构岗位。突出 Kotlin/Compose 技术栈、启动与包体积优化、组件化与稳定性治理，含可复用的量化指标。',
-    en: 'For senior Android and mobile architecture roles. Highlights Kotlin/Compose, startup and APK size optimization, modularization, and stability work with quantified outcomes.',
+    en: 'An Android resume template for senior Android and mobile architecture roles. Highlights Kotlin/Compose, startup and APK size optimization, modularization, and stability work with quantified outcomes.',
   },
   highlights: {
     zh: [
@@ -39,11 +39,11 @@ const template: SampleResumeTemplate = {
   ],
   seoTitle: {
     zh: 'Android 开发工程师简历模板与范文（Kotlin/Compose）',
-    en: 'Android Developer Resume Template & Example',
+    en: 'Android Resume Template & Example',
   },
   seoDescription: {
     zh: '免费使用 Android 开发工程师简历模板。包含 Kotlin/Jetpack Compose、启动优化、包体积与稳定性量化案例，中英双语预览、一键导出 A4 PDF。',
-    en: 'Free Android developer resume template with Kotlin, Jetpack Compose, startup, APK size, and stability metrics. Bilingual preview and A4 PDF export.',
+    en: 'Free Android resume template and developer example with Kotlin, Jetpack Compose, startup, APK size, and stability metrics. Bilingual preview and A4 PDF export.',
   },
   data: {
     schemaVersion: 1,

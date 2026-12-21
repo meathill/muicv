@@ -1,6 +1,6 @@
 # WIP：Mui简历开发计划
 
-最后更新：2026-11-30
+最后更新：2026-12-26
 
 ## 当前进行中
 
@@ -50,9 +50,9 @@ Phase B 模板库扩充（已完成）：
 
 待用户 / 上线后：
 
-- [ ] push 后 CI 部署；线上复核 16×2 模板页 200、sitemap 32 条、Clarity 事件
-- [ ] 部署后跑一次真实 PDF 导出（puppeteer 依赖线上 website）
-- [ ] 上线两周后回放复盘：模板详情浏览、套用点击是否有增量（issue #26 验收）
+- [x] push 后 CI 部署；线上复核 34 个模板页（`/templates`、`/en/templates` + 16×2 详情页）全部 200、无 noindex、单 h1，`/dev/template-lab` 404，`sitemap.xml` 32 条齐全，Clarity 5 个自建 API 事件全部有数
+- [ ] 真实 PDF 导出（puppeteer）——本次验收未单独重跑远端 `/render` 冒烟，留作常规人工抽检或按需验证
+- [x] 上线两周后回放复盘（2026-12-26，issue #26 验收）：近 7d 92 会话（`template_detail_view` 18，较上周 7 显著增长；死点击 8.70%、rage 0、JS 错误 0）；30d 累计 471 会话（`template_detail_view` 46、`apply_click` 5、`preview_edit_hint` 5、`download_click` 24、`signup_click` 25）；新模板已获 chatgpt/Google 自然深读；Android 英文页 `Android Resume` 关键词优化已落地；issue #26 已关闭（`apply_click` 近期低位转入 `docs/clarity-inspection.md` 待观察）
 
 历史任务：
 
