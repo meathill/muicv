@@ -3,8 +3,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { MarketingShell } from '@/app/(zh)/(marketing)/_content/marketing-shell';
 import { PostsLayout } from '@/app/(zh)/(marketing)/_content/posts-layout';
-import { BLOG_STRINGS, blogUrlPrefix } from '@/app/(zh)/(marketing)/_i18n/blog';
+import { BLOG_STRINGS } from '@/app/(zh)/(marketing)/_i18n/blog';
 import { fromContentLocale } from '@/app/(zh)/(marketing)/_i18n/locale';
+import { postsListMetadata } from '@/app/(zh)/(marketing)/_page-meta';
 import { getWebsitePublishedPosts } from '@/lib/cms-content';
 
 export const revalidate = 3600;
@@ -23,15 +24,12 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { locale, section } = await params;
   if (!isLocale(locale) || !isPostSection(section)) return {};
   const strings = BLOG_STRINGS[locale];
-  const prefix = blogUrlPrefix(locale);
-  return {
+  return postsListMetadata({
+    locale,
+    section,
     title: strings.sections[section],
     description: strings.sectionDescs[section],
-    alternates: {
-      canonical: `${prefix}/posts/${section}`,
-      languages: Object.fromEntries(CONTENT_LOCALES.map((l) => [l, `${blogUrlPrefix(l)}/posts/${section}`])),
-    },
-  };
+  });
 }
 
 export async function generateStaticParams() {

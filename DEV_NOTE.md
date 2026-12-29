@@ -2,7 +2,7 @@
 
 长期开发知识沉淀。记录决策依据、踩坑、框架/基建知识，避免日后重复。
 
-最后更新：2026-11-30
+最后更新：2026-12-29
 
 ---
 
@@ -16,6 +16,9 @@
 - **自指与对称性**：
   - 各语言页的 `alternates.canonical` 必须严格指向自身（如 `zh` 为 `/download`、`pt` 为 `/pt/download`）。
   - `alternates.languages` 中对应语言的 URL 必须与 self-canonical 保持绝对一致，全集群内各语言页面产出的 `languages` 字典必须完全同构（100% 对称互指）。
+- **多根布局下禁止在顶层 `app/` 放文件约定社交图片（Issue #30，2026-12-29）**：
+  - 站点采用 `(zh)` / `(en)` / `(locales)/[locale]` 多根布局（无顶层 `app/layout.tsx`）。若在顶层 `app/` 放置 `opengraph-image.*` 或 `twitter-image.*`，Next.js 会在 Level 0（`metadataBase = null`）将其固化为 `http://localhost:3000/...`，子层根 layout 声明 `metadataBase` 也不会回溯重解析。全站默认静态社交图统一放在 `public/opengraph-image.png` 与 `public/twitter-image.png`，由 `_page-meta.ts` 的 `DEFAULT_OPEN_GRAPH_IMAGE` / `DEFAULT_TWITTER_IMAGE` 引用（单测 `test/posts-metadata.test.ts` 已设架构守卫）。
+  - 博客列表/分区页统一走 `postsListMetadata`，文章详情页走 `postDetailMetadata`，Skill 详情页走 `skillDetailMetadata`。带同级动态 `opengraph-image.tsx` 的详情页显式声明 `twitter: { card: 'summary_large_image', title, description }` 且不传 `images`——既让 Next.js `postProcessMetadata` 自动复用动态 OG 图作为 `twitter:image`，又避免 `twitter:title` 误继承根 layout 的首页标题。
 
 ## 浏览器扩展（任意页面提交岗位，2026-10-20 重做）
 

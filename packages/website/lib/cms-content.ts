@@ -1,7 +1,6 @@
 import {
   CONTENT_LOCALES,
   type ContentLocale,
-  contentLocalePrefix,
   DEFAULT_CONTENT_LOCALE,
   fetchCmsPostBySlug,
   fetchCmsPublishedChangelog,
@@ -10,6 +9,7 @@ import {
   fetchCmsSkillBySlug,
   type PostSection,
 } from '@muicv/shared';
+import { postListAlternateLanguages } from '@/app/(zh)/(marketing)/_page-meta';
 import { postAlternateLanguages } from './post-alternates';
 
 const WEBSITE_CMS_CACHE = 'force-cache' as const;
@@ -62,12 +62,7 @@ export async function getPostAlternateLanguages(section: PostSection, slug: stri
   return postAlternateLanguages(postsByLocale, section, slug, '');
 }
 
-/** 文章列表页（含分类页）在各语言下都存在，hreflang 直接按 locale 拼。 */
+// 文章列表页（含分类页）在各语言下都存在，hreflang 规则统一收口到 _page-meta。
 export function getListAlternateLanguages(section?: PostSection): Record<string, string> {
-  const languages: Record<string, string> = {};
-  for (const locale of CONTENT_LOCALES) {
-    const prefix = contentLocalePrefix(locale);
-    languages[locale] = section ? `${prefix}/posts/${section}` : `${prefix}/posts`;
-  }
-  return languages;
+  return postListAlternateLanguages(section);
 }

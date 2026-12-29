@@ -1,11 +1,11 @@
 import { POST_SECTION_META, type PostSection } from '@muicv/shared';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getListAlternateLanguages, getWebsitePublishedPosts } from '@/lib/cms-content';
+import { getWebsitePublishedPosts } from '@/lib/cms-content';
 
 import { MarketingShell } from '../../_content/marketing-shell';
 import { PostsLayout } from '../../_content/posts-layout';
-import { soloPageMetadata } from '../../_page-meta';
+import { postsListMetadata } from '../../_page-meta';
 
 export const revalidate = 3600;
 
@@ -25,11 +25,12 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       : resolvedParams.section === 'product'
         ? '产品文章：Mui 简历功能与能力说明'
         : '使用教程：下载、素材整理、简历与面试复盘';
-  const base = soloPageMetadata({ path: meta.path, title: sectionTitle, description: meta.description });
-  return {
-    ...base,
-    alternates: { canonical: meta.path, languages: getListAlternateLanguages(resolvedParams.section) },
-  };
+  return postsListMetadata({
+    locale: 'zh-CN',
+    section: resolvedParams.section,
+    title: sectionTitle,
+    description: meta.description,
+  });
 }
 
 export default async function PostSectionPage({ params }: { params: Promise<Params> }) {

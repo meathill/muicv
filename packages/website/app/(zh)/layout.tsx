@@ -6,6 +6,7 @@ import { JsonLd } from '@/components/json-ld';
 import { fontDisplay, fontMono, fontSans } from '../_theme/fonts';
 import { ORGANIZATION_SCHEMA, websiteSchema } from '../_theme/root-schema';
 import { ThemeInitScript } from '../_theme/theme-init-script';
+import { DEFAULT_OPEN_GRAPH_IMAGE, DEFAULT_TWITTER_IMAGE } from './(marketing)/_page-meta';
 import '../globals.css';
 
 const SITE_URL = 'https://muicv.com';
@@ -49,11 +50,13 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     url: SITE_URL,
     locale: 'zh_CN',
+    images: [DEFAULT_OPEN_GRAPH_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: TITLE,
     description: DESCRIPTION,
+    images: [DEFAULT_TWITTER_IMAGE],
   },
   robots: {
     index: true,

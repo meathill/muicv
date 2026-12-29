@@ -6,6 +6,7 @@ import { fontDisplay, fontMono, fontSans } from '../_theme/fonts';
 import { ORGANIZATION_SCHEMA, websiteSchema } from '../_theme/root-schema';
 import { ThemeInitScript } from '../_theme/theme-init-script';
 import { getDictionary } from '../(zh)/(marketing)/_i18n/dict';
+import { DEFAULT_OPEN_GRAPH_IMAGE, DEFAULT_TWITTER_IMAGE } from '../(zh)/(marketing)/_page-meta';
 import '../globals.css';
 
 // 英文营销子树独立的 root layout（Next.js "multiple root layouts" 模式）。
@@ -33,6 +34,21 @@ export const metadata: Metadata = {
     'career workspace',
     'resume tailoring',
   ],
+  openGraph: {
+    type: 'website',
+    siteName: 'MuiCV',
+    title: dict.meta.home.title,
+    description: dict.meta.home.description,
+    url: `${SITE_URL}/en`,
+    locale: 'en_US',
+    images: [DEFAULT_OPEN_GRAPH_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: dict.meta.home.title,
+    description: dict.meta.home.description,
+    images: [DEFAULT_TWITTER_IMAGE],
+  },
   robots: {
     index: true,
     follow: true,

@@ -6,6 +6,7 @@ import { getWebsitePublishedSkills, getWebsiteSkillBySlug } from '@/lib/cms-cont
 import { MarkdownBody } from '../../_content/markdown';
 import { MarketingShell } from '../../_content/marketing-shell';
 import { ArrowUpRight } from '../../_icons';
+import { skillDetailMetadata } from '../../_page-meta';
 
 const SITE_URL = 'https://muicv.com';
 
@@ -17,20 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const resolvedParams = await params;
   const skill = await getWebsiteSkillBySlug(resolvedParams.slug);
   if (!skill) return {};
-  return {
-    title: skill.seoTitle,
-    description: skill.seoDescription,
-    keywords: skill.keywords,
-    alternates: { canonical: `/skills/${skill.slug}` },
-    openGraph: {
-      title: skill.seoTitle,
-      description: skill.seoDescription,
-      url: `/skills/${skill.slug}`,
-      type: 'article',
-      publishedTime: skill.publishedAt,
-      modifiedTime: skill.updatedAt,
-    },
-  };
+  return skillDetailMetadata(skill);
 }
 
 export async function generateStaticParams() {

@@ -6,6 +6,7 @@ import { getPostAlternateLanguages, getWebsitePostBySlug, getWebsitePublishedPos
 import { MarketingShell } from '../../../_content/marketing-shell';
 import { PostDetailView } from '../../../_content/post-detail-view';
 import { fromContentLocale } from '../../../_i18n/locale';
+import { postDetailMetadata } from '../../../_page-meta';
 
 export const revalidate = 604800;
 
@@ -21,20 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const post = await getWebsitePostBySlug('zh-CN', resolvedParams.section, resolvedParams.slug);
   if (!post) return {};
   const languages = await getPostAlternateLanguages(post.section, post.slug);
-  return {
-    title: post.seoTitle,
-    description: post.seoDescription,
-    keywords: post.keywords,
-    alternates: { canonical: `/posts/${post.section}/${post.slug}`, languages },
-    openGraph: {
-      title: post.seoTitle,
-      description: post.seoDescription,
-      url: `/posts/${post.section}/${post.slug}`,
-      type: 'article',
-      publishedTime: post.publishedAt,
-      modifiedTime: post.updatedAt,
-    },
-  };
+  return postDetailMetadata({ locale: 'zh-CN', post, languages });
 }
 
 export async function generateStaticParams() {

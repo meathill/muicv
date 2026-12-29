@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getDictionary } from '@/app/(zh)/(marketing)/_i18n/dict';
 import { isLocale } from '@/app/(zh)/(marketing)/_i18n/locale';
+import { DEFAULT_OPEN_GRAPH_IMAGE, DEFAULT_TWITTER_IMAGE, ogLocale } from '@/app/(zh)/(marketing)/_page-meta';
 import { Analytics } from '@/components/analytics';
 import { JsonLd } from '@/components/json-ld';
 import { fontDisplay, fontMono, fontSans } from '../../_theme/fonts';
@@ -28,6 +29,21 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     metadataBase: new URL(SITE_URL),
     title: { default: home.title, template: '%s · MuiCV' },
     description: home.description,
+    openGraph: {
+      type: 'website',
+      siteName: 'MuiCV',
+      title: home.title,
+      description: home.description,
+      url: `${SITE_URL}/${locale}`,
+      locale: ogLocale(locale),
+      images: [DEFAULT_OPEN_GRAPH_IMAGE],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: home.title,
+      description: home.description,
+      images: [DEFAULT_TWITTER_IMAGE],
+    },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
     icons: {
       icon: [

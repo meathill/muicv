@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { MarketingShell } from '@/app/(zh)/(marketing)/_content/marketing-shell';
 import { PostDetailView } from '@/app/(zh)/(marketing)/_content/post-detail-view';
-import { blogUrlPrefix } from '@/app/(zh)/(marketing)/_i18n/blog';
 import { fromContentLocale } from '@/app/(zh)/(marketing)/_i18n/locale';
+import { postDetailMetadata } from '@/app/(zh)/(marketing)/_page-meta';
 import { getPostAlternateLanguages, getWebsitePostBySlug, getWebsitePublishedPosts } from '@/lib/cms-content';
 
 export const revalidate = 604800;
@@ -24,27 +24,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale) || !isPostSection(section)) return {};
   const post = await getWebsitePostBySlug(locale, section, slug);
   if (!post) return {};
-  const prefix = blogUrlPrefix(locale);
   // 只链到确实有译文的语言，避免 hreflang 指向 404。
   const languages = await getPostAlternateLanguages(post.section, post.slug);
-  return {
-    title: post.seoTitle,
-    description: post.seoDescription,
-    keywords: post.keywords,
-    alternates: {
-      canonical: `${prefix}/posts/${post.section}/${post.slug}`,
-      languages,
-    },
-    openGraph: {
-      title: post.seoTitle,
-      description: post.seoDescription,
-      url: `${prefix}/posts/${post.section}/${post.slug}`,
-      type: 'article',
-      publishedTime: post.publishedAt,
-      modifiedTime: post.updatedAt,
-      locale,
-    },
-  };
+  return postDetailMetadata({ locale, post, languages });
 }
 
 export async function generateStaticParams() {
