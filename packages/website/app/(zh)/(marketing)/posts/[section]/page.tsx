@@ -15,6 +15,10 @@ function isPostSection(value: string): value is PostSection {
   return value === 'jobs' || value === 'product' || value === 'guide';
 }
 
+export function generateStaticParams() {
+  return (['jobs', 'product', 'guide'] as const).map((section) => ({ section }));
+}
+
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const resolvedParams = await params;
   if (!isPostSection(resolvedParams.section)) return {};

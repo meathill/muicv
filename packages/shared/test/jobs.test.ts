@@ -199,9 +199,10 @@ test('CMS 岗位查询：默认排除 expired，includeExpired 才带存档', ()
   assert.equal(published.get('where[status][equals]'), 'published');
   assert.equal(published.get('where[status][in]'), null);
 
-  const archived = buildOpportunityParams({ includeExpired: true });
+  const archived = buildOpportunityParams({ includeExpired: true, omitDescription: true });
   assert.equal(archived.get('where[status][in]'), 'published,expired');
   assert.equal(archived.get('where[status][equals]'), null);
+  assert.equal(archived.get('select[descriptionMarkdown]'), 'false');
 });
 
 test('CMS 岗位详情：连 expired 一起取，供存档页使用', async () => {

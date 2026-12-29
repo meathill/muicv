@@ -23,6 +23,8 @@ export type OpportunityListQuery = {
   onlySources?: readonly string[];
   /** 详情页用：连 expired 一起取，过期岗位保留 200 存档页。 */
   includeExpired?: boolean;
+  /** sitemap 等仅需元数据的场景剔除 descriptionMarkdown 大字段，避免单页超 Next Data Cache 2MB 上限。 */
+  omitDescription?: boolean;
 };
 
 export type OpportunityPage = { docs: Opportunity[]; hasMore: boolean };
@@ -45,6 +47,7 @@ export function buildOpportunityParams(query: OpportunityListQuery): URLSearchPa
   if (query.ids) params.set('where[id][in]', query.ids.join(','));
   if (query.excludeSource) params.set('where[source][not_equals]', query.excludeSource);
   if (query.onlySources?.length) params.set('where[source][in]', query.onlySources.join(','));
+  if (query.omitDescription) params.set('select[descriptionMarkdown]', 'false');
   return params;
 }
 

@@ -9,51 +9,60 @@ import {
   fetchCmsSkillBySlug,
   type PostSection,
 } from '@muicv/shared';
-import { postListAlternateLanguages } from '@/app/(zh)/(marketing)/_page-meta';
-import { postAlternateLanguages } from './post-alternates';
+import { postListAlternateLanguages } from '../app/(zh)/(marketing)/_page-meta.ts';
+import { postAlternateLanguages } from './post-alternates.ts';
 
 const WEBSITE_CMS_CACHE = 'force-cache' as const;
-/** sitemap / 页面数据与 ISR 对齐；不显式设置时 force-cache 会被 Next 当成约一年。 */
-const WEBSITE_CMS_REVALIDATE = 3600;
+// Next.js 会取 min(page.revalidate, fetch.revalidate) 作为路由实际 ISR 周期：
+// 列表页与 sitemap 走 1 小时（3600s），首页与文章/Skill 详情页走 1 周（604800s），严禁混用短 TTL 压低长效页缓存。
+export const WEBSITE_CMS_LIST_REVALIDATE = 3600;
+export const WEBSITE_CMS_DETAIL_REVALIDATE = 604800;
 
-function getCmsOptions() {
+function getCmsOptions(revalidate: number = WEBSITE_CMS_LIST_REVALIDATE) {
   const baseUrl = process.env.MUICV_CMS_URL;
   return {
     ...(baseUrl ? { baseUrl } : {}),
     cache: WEBSITE_CMS_CACHE,
-    revalidate: WEBSITE_CMS_REVALIDATE,
+    revalidate,
   };
 }
 
-export function getWebsitePublishedPosts(locale: ContentLocale = DEFAULT_CONTENT_LOCALE, section?: PostSection) {
-  return fetchCmsPublishedPosts(locale, section, getCmsOptions());
+export function getWebsitePublishedPosts(
+  locale: ContentLocale = DEFAULT_CONTENT_LOCALE,
+  section?: PostSection,
+  revalidate: number = WEBSITE_CMS_LIST_REVALIDATE,
+) {
+  return fetchCmsPublishedPosts(locale, section, getCmsOptions(revalidate));
 }
 
 export function getWebsitePostBySlug(locale: ContentLocale, section: PostSection, slug: string) {
-  return fetchCmsPostBySlug(locale, section, slug, getCmsOptions());
+  return fetchCmsPostBySlug(locale, section, slug, getCmsOptions(WEBSITE_CMS_DETAIL_REVALIDATE));
 }
 
-export function getWebsitePublishedSkills() {
-  return fetchCmsPublishedSkills(getCmsOptions());
+export function getWebsitePublishedSkills(revalidate: number = WEBSITE_CMS_LIST_REVALIDATE) {
+  return fetchCmsPublishedSkills(getCmsOptions(revalidate));
 }
 
 export function getWebsiteSkillBySlug(slug: string) {
-  return fetchCmsSkillBySlug(slug, getCmsOptions());
+  return fetchCmsSkillBySlug(slug, getCmsOptions(WEBSITE_CMS_DETAIL_REVALIDATE));
 }
 
-export function getWebsitePublishedChangelog() {
-  return fetchCmsPublishedChangelog(getCmsOptions());
+export function getWebsitePublishedChangelog(revalidate: number = WEBSITE_CMS_LIST_REVALIDATE) {
+  return fetchCmsPublishedChangelog(getCmsOptions(revalidate));
 }
 
 /**
  * 某篇文章在各语言下真实存在的 URL 映射（用于 hreflang / sitemap alternates）。
  * 只收录确实有译文的语言——不存在的语言链过去是 404，对 SEO 有害。
- * 各语言的列表页有 ISR force-cache，这里并行取一次即可。
+ * 详情页路由周期为 1 周（604800s），此处同步使用长效 TTL，避免把详情页压回 3600s。
  * 规则实现见 postAlternateLanguages（与 sitemap 共用）。
  */
 export async function getPostAlternateLanguages(section: PostSection, slug: string): Promise<Record<string, string>> {
   const lists = await Promise.all(
-    CONTENT_LOCALES.map(async (locale) => [locale, await getWebsitePublishedPosts(locale)] as const),
+    CONTENT_LOCALES.map(
+      async (locale) =>
+        [locale, await getWebsitePublishedPosts(locale, undefined, WEBSITE_CMS_DETAIL_REVALIDATE)] as const,
+    ),
   );
   const postsByLocale = Object.fromEntries(lists) as Record<
     ContentLocale,

@@ -1,13 +1,16 @@
 import {
   fetchAllCmsOpportunities,
-  fetchCmsOpportunityById,
   INDEXABLE_SOURCES,
   type JobSearchRequest,
   type JobSearchResponse,
+  type SqlDatabase,
   searchJobs,
 } from '@muicv/shared';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { headers } from 'next/headers';
+import { cache } from 'react';
+
+import { loadWebsiteOpportunityById } from './opportunity-loader';
 
 /**
  * /jobs 统一岗位频道的数据入口：列表 / 搜索统一走 api `/jobs/search`（与桌面端同一套逻辑），
@@ -50,16 +53,35 @@ function cmsBaseOptions() {
   return baseUrl ? { baseUrl } : {};
 }
 
+function tryGetWebsiteDb(): SqlDatabase | null {
+  if (process.env.NEXT_PHASE === 'phase-production-build') return null;
+  try {
+    const { env } = getCloudflareContext();
+    return (env as unknown as { MUICV_DB?: SqlDatabase }).MUICV_DB ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function sitemapCmsOptions() {
   return { ...cmsBaseOptions(), cache: 'force-cache' as const, revalidate: CMS_REVALIDATE_SECONDS };
 }
 
-export function getWebsiteOpportunity(id: string) {
-  // 详情页必须实时反映下架状态；expired 也会返回，用于保留 200 存档页。
-  return fetchCmsOpportunityById(id, { ...cmsBaseOptions(), cache: 'no-store' });
-}
+// React.cache 保证同一次请求内 generateMetadata 与页面正文共享同一次查询；
+// 运行时优先直读与 CMS 共库的 MUICV_DB（主键单表+标签子查询 ~5ms），无绑定或本地缺表时回退 CMS REST。
+export const getWebsiteOpportunity = cache(function getWebsiteOpportunity(id: string) {
+  const baseUrl = process.env.MUICV_CMS_URL;
+  return loadWebsiteOpportunityById(id, {
+    db: tryGetWebsiteDb(),
+    ...(baseUrl ? { cmsBaseUrl: baseUrl } : {}),
+    revalidate: CMS_REVALIDATE_SECONDS,
+  });
+});
 
 /** sitemap 用：全部在架的可收录岗位（Remotive 条款不允许转投搜索引擎，排除）。 */
 export function getSitemapOpportunities() {
-  return fetchAllCmsOpportunities({ pageSize: 500, onlySources: INDEXABLE_SOURCES }, sitemapCmsOptions());
+  return fetchAllCmsOpportunities(
+    { pageSize: 500, onlySources: INDEXABLE_SOURCES, omitDescription: true },
+    sitemapCmsOptions(),
+  );
 }

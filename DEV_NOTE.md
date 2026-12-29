@@ -153,14 +153,19 @@
 - `worker-configuration.d.ts`（14k+ 行，wrangler 自动生成）不要 review、不要手改；
   跑 `pnpm --filter @muicv/website cf-typegen` 重新生成即可。
 - 本地开发两套：`pnpm dev` 是纯 Next.js，最快；`pnpm dev:cf` 走 Wrangler，更贴近生产 Worker 行为。
-- **缓存栈（2026-10 恢复，额度危机解除）**：`open-next.config.ts` 用 R2（`site-cache`）
+- **缓存栈（2026-10 恢复，额度危机解除；2026-12-29 issue #32 校准）**：`open-next.config.ts` 用 R2（`site-cache`）
   + regional long-lived + DO Queue，并开 Workers Cache（`wrangler.jsonc` 顶层 `[cache]`）。
-  TTL 分层：详情/营销静态页 `revalidate=604800`（1 周），列表页/sitemap `3600`，
+  TTL 分层：详情/营销静态页 `revalidate=604800`（1 周），列表页/采集岗位详情 `/jobs/o/[id]`/sitemap `3600`（1 小时），
   download 页 `300`；pricing 无 revalidate（构建期静态，s-maxage 一年，部署即换版）。
   Next 按 revalidate 自动下发 `s-maxage`，边缘直接吃——不要在 `next.config.ts` 手写
-  页面级 Cache-Control，会盖掉精确值。动态页（dashboard/preview/auth/jobs/`/api/*`）
+  页面级 Cache-Control，会盖掉精确值。动态页（dashboard/preview/auth/`/jobs` 搜索/`/jobs/[id]` 社区帖/`/api/*`）
   自动 `private,no-store` 走 BYPASS。新部署换 Worker version，边缘 key 默认隔离，
   无需手动 purge。
+  - **动态段 `[param]` 启用 ISR 必须导出 `generateStaticParams`**：Next.js 16 中动态路由若只写 `export const revalidate = N` 而不导出 `generateStaticParams`（例如按需 ISR 导出 `export function generateStaticParams() { return []; }`），构建产物 `prerender-manifest.json` 的 `dynamicRoutes` 不会收录该路由，运行时 `isSSG=false` 直接退化为动态 SSR（`BYPASS`）。
+  - **严防 `fetch` 短 TTL 静默压低长效页 `revalidate`**：Next.js 取 `min(page.revalidate, ...fetch.next.revalidate)` 作为页面实际 `initialRevalidateSeconds`。`lib/cms-content.ts` 必须严格拆分列表级（`3600s`）与首页/文章详情/Skill 详情级（`604800s`）的数据缓存周期，否则 7 天静态/详情页会被全部压成 1 小时，低频多语言长尾页（如 `/vi`）频繁落入 `x-nextjs-cache: STALE` + `s-maxage=2`。
+  - **按需 ISR 页直读同库 D1 与错误不缓存红线**：`/jobs/o/[id]` 运行时通过同步 `getCloudflareContext()` 优先直读共库 `MUICV_DB` 的 `opportunities` 主键（`React.cache` 同请求去重，规避跨 Worker 冷唤醒 Payload CMS 的 ~1s 耗时；构建期不触碰 Miniflare，本地缺表自动回退 CMS REST）。注意 Next.js 会把 ISR 路由内的 `notFound()` 写入 R2 增量缓存，因此 D1 运行时 I/O 故障或回退 CMS 5xx/超时**必须直抛异常**走不缓存的 500 路径，绝不能吞错返回 `null` 固化成假 404。
+  - **isolate 轮换 TTL 持久化**：`next@16.4+` + `@opennextjs/cloudflare@1.20+`（`@opennextjs/aws@4.1+`）已在 `Cache` 适配器层原生持久化并回传 `{ revalidate, expire }`（`cacheControl`），按需生成的动态 ISR 页在 Worker isolate 轮换后可直接从 R2 恢复剩余 `s-maxage`，无需额外 `withStoredRevalidate` 包装。
+  - **Data Cache 2MB 单条上限**：`sitemap.ts` 拉取全量采集岗位必须传 `omitDescription: true`（Payload `select[descriptionMarkdown]=false`），避免几百条 JD 正文拼出 5MB+ JSON 触发 Next Data Cache `items over 2MB can not be cached` 放弃缓存。
 - **缓存栈（2026-08，issue #14，历史）**：website 曾临时关闭 R2 incremental cache，保留 DO Queue + `enableCacheInterception`；
   - **时间型 revalidation（posts / sitemap 的 `revalidate=3600`）必须有 DO Queue**（`NEXT_CACHE_DO_QUEUE` binding + `new_sqlite_classes: ["DOQueueHandler"]` migration）才会后台排队执行——之前只配了 R2 没配 queue，revalidate 实际没生效。
   - 刻意不加 tag cache / cache purge：站点不用 `revalidateTag` / `revalidatePath`，按需失效链路用不到。

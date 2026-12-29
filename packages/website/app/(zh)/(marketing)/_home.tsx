@@ -1,5 +1,5 @@
 import { JsonLd } from '@/components/json-ld';
-import { getWebsitePublishedPosts } from '@/lib/cms-content';
+import { getWebsitePublishedPosts, WEBSITE_CMS_DETAIL_REVALIDATE } from '@/lib/cms-content';
 
 import { getDictionary, type Locale } from './_i18n/dict';
 import { faqPageSchema } from './_schema';
@@ -18,7 +18,10 @@ export async function HomePage({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   // 首页的 Locale 是站点语言（zh/en），内容读取要用 CMS 侧的 locale 写法。
   const contentLocale = locale === 'zh' ? 'zh-CN' : 'en';
-  const recentPosts = (await getWebsitePublishedPosts(contentLocale)).slice(0, 4);
+  const recentPosts = (await getWebsitePublishedPosts(contentLocale, undefined, WEBSITE_CMS_DETAIL_REVALIDATE)).slice(
+    0,
+    4,
+  );
 
   return (
     <div className="relative">

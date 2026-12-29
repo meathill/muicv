@@ -8,7 +8,15 @@ import { getWebsiteOpportunity } from '@/lib/jobs';
 import { MarketingShell } from '../../../_content/marketing-shell';
 import { describeRestrictions, SITE_LABEL, WORKPLACE_LABEL } from '../../_labels';
 
-export const dynamic = 'force-dynamic';
+// 采集岗位每 6 小时同步与过期，走 1 小时按需 ISR（与 sitemap.ts 对齐）：
+// 既由 Workers Cache + R2/Regional Cache 承接爬虫流量，又保证过期后 1 小时内收敛为 200 存档页（noindex）。
+export const revalidate = 3600;
+
+export function generateStaticParams() {
+  // 显式导出空数组使 Next.js 将动态路由纳入 prerender-manifest dynamicRoutes 启用按需 ISR，
+  // 同时避免每次部署预渲染数百条岗位拖慢 CI 构建与 populateCache。
+  return [];
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
