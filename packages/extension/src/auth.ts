@@ -7,8 +7,7 @@
  * 只有本扩展能收到，不需要写死扩展 id。
  */
 
-/** 与 popup/api.ts 的 API_KEY_PATTERN 一致（那边有 node 跑不了的 TS 语法，单测不便引入）。 */
-const KEY_PATTERN = /^mui_[A-Za-z0-9]{32}$/;
+import { isMuicvApiKeyFormat } from '@muicv/shared';
 
 export const CONNECT_BASE = 'https://muicv.com';
 
@@ -41,5 +40,5 @@ export function parseCallback(responseUrl: string, redirect: string, state: stri
   if (url.origin !== expected.origin) return null;
   if (url.searchParams.get('state') !== state) return null;
   const key = url.searchParams.get('key') ?? '';
-  return KEY_PATTERN.test(key) ? key : null;
+  return isMuicvApiKeyFormat(key) ? key : null;
 }

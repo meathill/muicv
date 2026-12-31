@@ -26,9 +26,9 @@ claude
 
 → **你**："帮我准备简历"
 
-· Claude 识别到"简历"触发 `muicv-core`，发现当前目录没有 `.claude/muicv/`，走初始化流程：
+· Claude 识别到"简历"触发 `muicv-core`，发现当前工作目录还没有 `profile.md`，走初始化流程：
 
-> 看起来这是你第一次在这个项目里使用 Mui简历。我会帮你在 `.claude/muicv/` 下建立一个本地简历素材库。我需要先问你几个基本信息（全部可选，留空就先空着）：
+> 看起来这是你第一次在这个项目里使用 Mui简历。我会帮你在当前工作目录下建立一个本地简历素材库。我需要先问你几个基本信息（全部可选，留空就先空着）：
 > - 姓名？
 > - 目标岗位方向？
 > - 所在城市？
@@ -39,13 +39,8 @@ claude
 · Claude 创建：
 
 ```
-.claude/muicv/
+~/my-career/
 ├── profile.md                    # 用你的信息填好
-├── experience/.gitkeep
-├── projects/.gitkeep
-├── targets/.gitkeep
-├── versions/.gitkeep
-├── applications/.gitkeep
 ├── education.md                  # 骨架
 ├── skills.md                     # 骨架
 └── achievements.md               # 骨架
@@ -110,8 +105,9 @@ stack: [TypeScript, React, Next.js]
 · Claude 识别触发 `muicv-jobs:fetch`，调 Mui简历 API：
 
 ```bash
-curl -X POST ${MUICV_API_BASE}/jobs/fetch \
+curl -X POST "${MUICV_API_BASE}/jobs/fetch" \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${MUICV_API_KEY}" \
   -d '{"url":"https://www.google.com/about/careers/..."}'
 ```
 
@@ -270,10 +266,12 @@ source_files:
 · Claude 触发 `muicv-render`，调 API（首次冷启动 5-10s，Claude 提示用户）：
 
 ```bash
-curl -X POST ${MUICV_API_BASE}/render \
-  -H "Content-Type: application/json" \
-  -d @versions/google-senior-swe-2026-04-24.md \
-  --output versions/google-senior-swe-2026-04-24.pdf
+jq -Rs '{markdown: .}' versions/google-senior-swe-2026-04-24.md | \
+  curl -X POST "${MUICV_API_BASE}/render" \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer ${MUICV_API_KEY}" \
+    -d @- \
+    --output versions/google-senior-swe-2026-04-24.pdf
 ```
 
 · Claude：`✓ versions/google-senior-swe-2026-04-24.pdf (148 KB, 2 页)`

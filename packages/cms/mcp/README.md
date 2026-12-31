@@ -17,8 +17,9 @@
 | `create_changelog` | 创建版本更新日志                                         | `changelog`           |
 | `upsert_changelog` | 按 `slug` 创建或更新更新日志                             | `changelog`           |
 | `get_changelog`    | 按 `slug` 检索更新日志                                   | `changelog`           |
-
-> `articles` 集合（多站点博客）目前只通过 seed 脚本写入，MCP server 未注册其工具。
+| `create_article`   | 创建多站点博客文章（默认 `draft`）                       | `articles`            |
+| `upsert_article`   | 按 `(site, locale, slug)` 幂等创建或更新多站点文章       | `articles`            |
+| `get_article`      | 按 `(site, locale, slug)` 检索多站点文章详情             | `articles`            |
 
 ---
 
@@ -50,12 +51,12 @@ MUICV_CMS_API_KEY=你的CMS_API_Key
 {
   "mcpServers": {
     "muicv-cms": {
-      "command": "node",
-      "args": ["/Users/meathill/Documents/GitHub/muicv/packages/cms/mcp/server.ts"],
+      "command": "pnpm",
+      "args": ["--filter", "@muicv/cms", "mcp"],
+      "cwd": "/path/to/muicv",
       "env": {
         "MUICV_CMS_URL": "https://cms.muicv.com",
-        "MUICV_CMS_API_KEY": "xxx",
-        "NODE_PATH": "/Users/meathill/Documents/GitHub/muicv/packages/cms/node_modules"
+        "MUICV_CMS_API_KEY": "xxx"
       }
     }
   }

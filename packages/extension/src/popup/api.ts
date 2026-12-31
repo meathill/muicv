@@ -4,6 +4,7 @@ import {
   type JobSubmitRequest,
   type JobSubmitResponse,
   type JobSubmitStatus,
+  MUICV_API_KEY_PATTERN,
 } from '@muicv/shared';
 
 import { t } from '../i18n.ts';
@@ -13,7 +14,7 @@ import { t } from '../i18n.ts';
 export type Settings = { apiKey: string; apiBase: string };
 
 const KEY = 'muicvSettings';
-export const API_KEY_PATTERN = /^mui_[A-Za-z0-9]{32}$/;
+export const API_KEY_PATTERN = MUICV_API_KEY_PATTERN;
 
 export async function loadSettings(): Promise<Settings> {
   const stored = (await chrome.storage.local.get(KEY))[KEY] as Partial<Settings> | undefined;

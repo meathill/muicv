@@ -6,6 +6,7 @@ import {
   submitAiCostMicro,
 } from '@muicv/shared';
 
+import { toErrorMessage } from '../error-message.ts';
 import { readBalance } from '../wallet.ts';
 import { settleSubmissionBilling } from './billing.ts';
 import { type PipelineDeps, type PipelineResult, runSubmitPipeline } from './pipeline.ts';
@@ -61,7 +62,7 @@ export async function processSubmission(
     });
   } catch (err) {
     if (ctx.throwOnError) throw err;
-    error = err instanceof Error ? err.message : String(err);
+    error = toErrorMessage(err);
     console.warn('[job-submit] pipeline failed', submissionId, err);
   }
 

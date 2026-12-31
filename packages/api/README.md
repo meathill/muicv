@@ -56,11 +56,12 @@ pnpm install
 pnpm --filter @muicv/api dev
 ```
 
-测试 /render：
+测试 /render（所有计费端点均需携带 `mui_` API key）：
 
 ```bash
 curl -X POST http://localhost:8787/render \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${MUICV_API_KEY}" \
   -d '{"markdown": "# 张伟\n\n上海 · 高级前端工程师 · 2020 至今\n\n## Summary\n\n一段测试。"}' \
   --output /tmp/test.pdf
 open /tmp/test.pdf
@@ -71,6 +72,7 @@ open /tmp/test.pdf
 ```bash
 curl -X POST http://localhost:8787/jobs/fetch \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${MUICV_API_KEY}" \
   -d '{"url":"https://jobs.ashbyhq.com/anthropic"}' | jq .
 ```
 
@@ -111,8 +113,13 @@ pnpm --filter @muicv/api test
 
 ## 环境变量 / 配置
 
-| 名称                 | 类型   | 来源                  | 说明                                                                             |
-| -------------------- | ------ | --------------------- | -------------------------------------------------------------------------------- |
-| `RENDER_BASE_URL`    | var    | wrangler.jsonc        | packages/website 的公网 base（`https://muicv.com`），`puppeteer.goto` 用它拼 URL |
-| `BETTER_AUTH_SECRET` | secret | `wrangler secret put` | 与 packages/website 同值，用来 HKDF 解密 muirouterLink                           |
-| `OPENAI_API_KEY`     | secret | `wrangler secret put` | 用户没绑 BYOK 时走平台默认 key（M2 起做月度配额）                                |
+完整环境变量与 Secret 清单以根目录 [DEPLOYMENT.md](../../DEPLOYMENT.md#环境变量) 为准：
+
+| 名称                                           | 类型   | 来源                  | 说明                                                                                     |
+| ---------------------------------------------- | ------ | --------------------- | ---------------------------------------------------------------------------------------- |
+| `RENDER_BASE_URL`                              | var    | wrangler.jsonc        | `packages/website` 公网根地址（`https://muicv.com`），`puppeteer.goto` 拼模板渲染 URL 用 |
+| `OPENCODE_GO_API_KEY`                          | secret | `wrangler secret put` | 平台主力模型（`mimo-*` / `deepseek-*`）上游 OpenCode Go key                              |
+| `OPENAI_API_KEY`                               | secret | `wrangler secret put` | 平台升级档模型（`gpt-6-*`）上游 OpenAI key                                               |
+| `MIMO_API_KEY`                                 | secret | `wrangler secret put` | `/audio/tts` 小米 MiMo TTS 合成 key                                                      |
+| `HSM_SECRET` / `MUIROUTER_OAUTH_CLIENT_SECRET` | secret | `wrangler secret put` | 与 `packages/website` 同值，用于 HSM 解密与刷新用户绑定的 muirouter OAuth token          |
+| `CMS_API_KEY` / `JOBS_REINDEX_TOKEN`           | secret | `wrangler secret put` | 定时岗位采集写入 CMS 及 `/jobs/reindex` 鉴权                                             |

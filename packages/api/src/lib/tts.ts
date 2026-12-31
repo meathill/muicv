@@ -1,5 +1,7 @@
 import { Buffer } from 'node:buffer';
 
+import { toErrorMessage } from './error-message.ts';
+
 /**
  * TTS 语音合成：Xiaomi MiMo-V2.5-TTS（限时免费，模型当前不限流量的窗口期要抓住）。
  *
@@ -82,7 +84,7 @@ export async function synthesizeSpeech(opts: SynthesizeOptions, env: TtsEnv): Pr
   } catch (err) {
     throw new TtsError({
       error: 'tts-upstream-network-error',
-      cause: err instanceof Error ? err.message : String(err),
+      cause: toErrorMessage(err),
     });
   }
 

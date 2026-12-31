@@ -1,6 +1,8 @@
 import { displayToMicro, insufficientBalanceError, TTS_MAX_TEXT_CHARS, TTS_RATE_PER_CHAR } from '@muicv/shared';
 import type { Context } from 'hono';
 
+import { toErrorMessage } from '../lib/error-message.ts';
+import { readJsonBody } from '../lib/json-body.ts';
 import { type SynthesizeOptions, synthesizeSpeech, TtsError } from '../lib/tts.ts';
 import { charge, ensureBalance } from '../lib/wallet.ts';
 import type { AppEnv } from '../middleware/api-key.ts';
@@ -41,17 +43,9 @@ export async function handleTts(c: Context<AppEnv>): Promise<Response> {
   const userId = c.get('userId');
   if (!userId) return c.json({ error: 'unauthorized' }, 401);
 
-  const ct = c.req.header('content-type') ?? '';
-  if (!ct.includes('application/json')) {
-    return c.json({ error: 'Content-Type 必须是 application/json' }, 400);
-  }
-
-  let parsedBody: unknown;
-  try {
-    parsedBody = await c.req.json();
-  } catch {
-    return c.json({ error: '请求体不是合法 JSON' }, 400);
-  }
+  const parsed = await readJsonBody(c);
+  if (!parsed.ok) return parsed.response;
+  const parsedBody = parsed.body;
 
   if (typeof parsedBody !== 'object' || parsedBody === null) {
     return c.json({ error: '请求体必须是 JSON 对象' }, 400);
@@ -91,7 +85,7 @@ export async function handleTts(c: Context<AppEnv>): Promise<Response> {
       const status = err.detail.error === 'tts-key-missing' ? 500 : err.status;
       return c.json(err.detail, status);
     }
-    return c.json({ error: '语音合成失败', detail: err instanceof Error ? err.message : String(err) }, 502);
+    return c.json({ error: '语音合成失败', detail: toErrorMessage(err) }, 502);
   }
 
   // waitUntil 在测试 ctx 里同步执行（见各 test 的 ctx 实现）

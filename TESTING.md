@@ -16,17 +16,22 @@ pnpm install
 
 ## 运行测试
 
-测试统一使用 Node 内置 test runner（`node --test`，TS 直接跑），三个包各自维护自己的
-`test/*.test.ts`：
+测试统一使用 Node 内置 test runner（`node --test`，TS 直接跑），六个包各自维护自己的 `test/*.test.ts`。全仓一并执行：
 
-| 包 | 覆盖范围 | 文件 |
-|---|---|---|
-| `packages/shared` | pricing / format / resume-sync / hsm-client / muirouter-oauth + smoke（核心跨端工具） | format / hsm-client / muirouter-oauth / pricing / resume-sync / smoke |
-| `packages/api` | Hono `app.request()` 测路由、CORS 白名单、api-key middleware、wallet 扣账原子性、llm 用量统计、transcribe | llm-usage / routes / transcribe / wallet |
-| `packages/app` | 纯逻辑 helper（chat-utils / 附件解析 / 滑动窗口 history / slash-command / filler-count / 扩展 bridge 协议）；**不**测 React 组件和 IPC | attachments / chat-utils / filler-count / history / slash-command / extension-bridge |
-| `packages/extension` | JD 抽取器 + html→markdown；不测真实招聘站 | extractors |
-| `packages/cms` | Payload admin / migrations 暂以 build + 手测为主 | 待补 |
-| `packages/website` | 纯逻辑 helper（营销页/博客 metadata 与 hreflang 对称性、post alternates 过滤、永久重定向契约、ISR 缓存分层与岗位 D1 查询容错契约、模板排版/缩放、Clarity 事件分类、connect 回跳校验）；**不**测 React 组件 | clarity-events / connect-redirect / fit / isr-cache / job-submission-view / marketing-alternates / post-alternates / posts-metadata / redirects / template-plan |
+```bash
+pnpm -r test
+```
+
+各包覆盖范围：
+
+| 包 | 覆盖范围 |
+|---|---|
+| `packages/shared` | 计费与模型别名（pricing）、API Key 格式与 SHA-256、金额格式化、云同步校验、HSM / muirouter OAuth、CMS 客户端、JD 规范化、岗位地域解析与 RRF/FTS 检索构件、16 套简历样例与双语模板 schema |
+| `packages/api` | Hono `app.request()` 路由契约、CORS 白名单、API Key 鉴权、钱包原子扣账、LLM 用量提取、STT/TTS、证件照与媒体上传、在线预览、社区 JD、岗位混合检索、定时采集（ATS + 垂直岗位板）、扩展异步提交队列 |
+| `packages/app` | 纯逻辑 helper（上下文滑动窗口、多模态与音频消息组装、reasoning_content 拦截、交互提问 `ask_question`、流式事件与附件解析、文件安全编辑、右栏分栏与多标签预览状态、岗位搜索状态与自动匹配指令、Whisper 安装错误格式化）；**不**测 React 组件和 Electron IPC |
+| `packages/cms` | Payload collections 字段/权限校验、Drizzle 日期字段容错、MCP 四类内容输入校验与转换、Payload REST client、`PAYLOAD_SECRET` 运行时解析、多站点文章导入工具 |
+| `packages/extension` | `/connect` 授权回跳解析、网页 JD 抽取与 HTML→Markdown、排队持久化轮询、提交历史链接与多语言视图渲染；**不**测真实招聘站网络请求 |
+| `packages/website` | 纯逻辑 helper（营销页/博客 metadata 与 9 语言 hreflang 对称性、文章译文 alternates 过滤、永久重定向契约、ISR 缓存分层与岗位 D1 直读容错、模板排版计划与 A4 缩放、Clarity 事件分类、`/connect` 回跳白名单、API Key 工具、币种/地域判定、简历 Markdown 解析、muirouter MCP 余额解析）；**不**测 React 组件 |
 
 只跑某个包：
 
@@ -34,13 +39,17 @@ pnpm install
 pnpm --filter @muicv/shared test
 pnpm --filter @muicv/api test
 pnpm --filter @muicv/app test
-pnpm --filter @muicv/cms build
+pnpm --filter @muicv/cms test
+pnpm --filter @muicv/extension test
+pnpm --filter @muicv/website test
 ```
 
-类型检查（`packages/app`）：
+代码规范检查与类型检查：
 
 ```bash
+pnpm run lint
 pnpm --filter @muicv/app typecheck
+pnpm --filter @muicv/extension typecheck
 ```
 
 ## 测试方针
@@ -70,19 +79,21 @@ pnpm --filter @muicv/api dev
 
 详见 [DEPLOYMENT.md](./DEPLOYMENT.md#packagesapipdf-渲染-api) 的本地开发节。
 
-## 验证 Cloudflare 部署
+## 本地构建验证（禁止本地手动 deploy）
 
-`packages/website` 和 `packages/api` 都已接入 wrangler，本地可 dry-run：
+生产部署统一由 `git push` 触发远端 CI/CD 自动构建部署（严禁在本地运行 `deploy` 命令）。本地只做构建与 bundle 干跑校验：
 
 ```bash
-# website：先在本地 D1 跑 migrations（M2 起会有 users 等表）
-pnpm --filter @muicv/website cf-typegen
+# website / cms：Next.js 生产构建校验
+pnpm --filter @muicv/website build
+pnpm --filter @muicv/cms build
 
-# website：构建 Worker bundle（不部署）
-pnpm --filter @muicv/website cf:build
-
-# api：dry-run 检查 wrangler bundle
+# api：wrangler dry-run 检查 Worker bundle（不部署）
 pnpm --filter @muicv/api build
+
+# app / extension：桌面端与浏览器扩展构建校验
+pnpm --filter @muicv/app build
+pnpm --filter @muicv/extension build
 ```
 
 ## 说明

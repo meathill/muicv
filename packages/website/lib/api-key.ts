@@ -10,9 +10,9 @@
  * brute force）。撤销走 revokedAt 软删。
  */
 
+import { isMuicvApiKeyFormat, MUICV_API_KEY_BODY_LENGTH, MUICV_API_KEY_PREFIX, sha256Hex } from '@muicv/shared';
+
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-const PREFIX = 'mui_';
-const KEY_BODY_LENGTH = 32;
 
 /** 生成随机 base62 串。Workers crypto.getRandomValues 可用。 */
 function randomBase62(length: number): string {
@@ -27,16 +27,12 @@ function randomBase62(length: number): string {
 }
 
 export function generateApiKey(): string {
-  return PREFIX + randomBase62(KEY_BODY_LENGTH);
+  return MUICV_API_KEY_PREFIX + randomBase62(MUICV_API_KEY_BODY_LENGTH);
 }
 
 /** SHA-256 hex 哈希。 */
 export async function hashApiKey(key: string): Promise<string> {
-  const data = new TextEncoder().encode(key);
-  const buf = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(buf))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
+  return sha256Hex(key);
 }
 
 /**
@@ -44,17 +40,10 @@ export async function hashApiKey(key: string): Promise<string> {
  * （前缀全留 + body 前 4 字符 + 省略号 + 后 4 字符）
  */
 export function previewApiKey(key: string): string {
-  if (!key.startsWith(PREFIX) || key.length < PREFIX.length + 8) return '••••';
-  const body = key.slice(PREFIX.length);
-  return `${PREFIX}${body.slice(0, 4)}…${body.slice(-4)}`;
+  if (!key.startsWith(MUICV_API_KEY_PREFIX) || key.length < MUICV_API_KEY_PREFIX.length + 8) return '••••';
+  const body = key.slice(MUICV_API_KEY_PREFIX.length);
+  return `${MUICV_API_KEY_PREFIX}${body.slice(0, 4)}…${body.slice(-4)}`;
 }
 
 /** 校验输入是否长得像合法 muicv key（不验证存在性）。 */
-export function looksLikeApiKey(input: unknown): input is string {
-  return (
-    typeof input === 'string' &&
-    input.startsWith(PREFIX) &&
-    input.length === PREFIX.length + KEY_BODY_LENGTH &&
-    /^mui_[A-Za-z0-9]+$/.test(input)
-  );
-}
+export const looksLikeApiKey = isMuicvApiKeyFormat;

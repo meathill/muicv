@@ -1,58 +1,14 @@
 # WIP：Mui简历开发计划
 
-最后更新：2026-12-26
+最后更新：2026-12-31
 
 ## 当前进行中
 
-### 模板详情页预览区编辑引导（issue #29，2026-11-30）
+### 简历模板弹性适配 + 模板库扩充（issue #26，已关闭，仅留可选抽检）
 
-背景：Clarity 回放显示用户把 A4 静态预览当可编辑区反复点击（9 次点击 0 转化，apply_click 至今 0）。App 侧没有按模板 id 导入样例的深链，CTA 只能落 `/download`。
+Phase A（弹性排版计划 `kit/plan.ts` + `skills.groups` / `contact.links` + `/dev/template-lab`）与 Phase B（12 套布局 + 16 款双语样例 + 线上 34 页验收 + 两周 Clarity 复盘）均已完成并关闭 issue #26，详见 [DEV_NOTE.md](./DEV_NOTE.md) 与 [docs/clarity-inspection.md](./docs/clarity-inspection.md)。
 
-- [x] 预览区加「静态预览 · 怎么改？」角标（真 button，骑在纸边不遮正文）
-- [x] 点击预览（且无文本选中）在视口底部弹 toast：静态预览不能编辑 + 下载 App CTA，8 秒/×/Esc 关闭
-- [x] toast 打开上报 Clarity 事件 `preview_edit_hint`，用于验收归因
-- [x] 修复移动端预览被裁切：794px A4 按容器宽度 `zoom` 缩放（computePreviewZoom + ResizeObserver）
-- [x] 预览控制条「在 App 中使用」升级为主按钮；补 en 页文案/链接本地化
-- [x] 预览下方补一条 CTA，覆盖长预览滚动后的转化点（zh/en）
-- [x] 本地 320/390/768/1024/1280 视口目检（无横向溢出）、点击/Esc/拖选、en 页；测试 52 全绿 + typecheck + lint + build
-- [x] push 9866bf6 后 Cloudflare 自动部署；线上 /templates/qa-engineer 复核：390 视口无横向滚动、角标与点击 toast、CTA /download 正常
-- [x] 两周验收（2026-12-14，Clarity 12-01~15 窗口）：apply_click 3 sessions（Dec 8，均为修复后；1 个会话同时触发 preview_edit_hint = hint→apply 漏斗打通）；preview_edit_hint 4 sessions
-- 验收口径修正：Clarity 会把「点击静态简历文本」一律记为 dead click，即使 toast 已弹出（devops-sre 热图截图含提示且同会话有 hint 事件，仍计 6 次死点击），所以「死点击率下降」不适用于本修复，以 apply_click / preview_edit_hint 漏斗为准
-- [x] 用户确认后关闭 issue #29（附两周数据与口径说明，已关闭）
-
-### 简历模板弹性适配 + 模板库扩充（issue #26，2026-11-30）
-
-背景：现有 6 套模板是照 8 个样例人设雕的整块版式——section 顺序写死、空内容仍出标题、
-技能锁死 design/code/research 三桶、密度固定、模板与样例强绑定。已改为「样式 recipe +
-可组合 section + 自动排版计划」，同时新增 6 套视觉布局与 8 款岗位样例。
-
-Phase A 弹性架构（已完成）：
-
-- [x] WIP 落盘 + 四包基线测试（shared 130 / website 40 / api 211 / app 222 + typecheck）
-- [x] schema 加 `skills.groups` / `contact.links` + `getSkillGroups()` + 校验 + 单测
-- [x] `kit/plan.ts`：空 section 剔除、教育前置、cozy/normal/compact 密度、变体选择 + 单测
-- [x] fixture：应届 / 资深重内容 / 非技术分组 / 学术 / 极简 / 纯英文
-- [x] t1→t6 迁移（DOM/class 保真，浏览器对比；t1 补回此前丢弃的 research 技能组）
-- [x] 开发态 `/dev/template-lab`（12 样式 × 6 fixture，生产 404）
-- [x] Phase A 回归：四包测试 + typecheck + lint + build + 6 套旧布局目检
-
-Phase B 模板库扩充（已完成）：
-
-- [x] 6 套新样式：t7-corporate / t8-ats / t9-editorial / t10-infographic /
-      t11-modern / t12-executive
-- [x] 8 款样例：qa-engineer / android-developer / ios-developer / security-engineer /
-      embedded-engineer / data-analyst / growth-operator / fresh-graduate
-- [x] `sample-templates` 按 slug 拆文件；分类收敛 12 方向 + 未知分类回退 all
-- [x] `TEMPLATE_STYLE_LABELS` 收敛 shared，替换 4 处重复 map + 详情页裸 ID
-- [x] 中英营销页动态数量/定位文案；相关模板同方向优先取 3；API 硬编码 ID 列表收敛
-- [x] 内容不变量测试（16 款全绿，含双语/量化/ATS 门槛）
-- [x] 文档：docs/template-directions.md、DEV_NOTE、skills、API README/DEPLOYMENT
-
-待用户 / 上线后：
-
-- [x] push 后 CI 部署；线上复核 34 个模板页（`/templates`、`/en/templates` + 16×2 详情页）全部 200、无 noindex、单 h1，`/dev/template-lab` 404，`sitemap.xml` 32 条齐全，Clarity 5 个自建 API 事件全部有数
-- [ ] 真实 PDF 导出（puppeteer）——本次验收未单独重跑远端 `/render` 冒烟，留作常规人工抽检或按需验证
-- [x] 上线两周后回放复盘（2026-12-26，issue #26 验收）：近 7d 92 会话（`template_detail_view` 18，较上周 7 显著增长；死点击 8.70%、rage 0、JS 错误 0）；30d 累计 471 会话（`template_detail_view` 46、`apply_click` 5、`preview_edit_hint` 5、`download_click` 24、`signup_click` 25）；新模板已获 chatgpt/Google 自然深读；Android 英文页 `Android Resume` 关键词优化已落地；issue #26 已关闭（`apply_click` 近期低位转入 `docs/clarity-inspection.md` 待观察）
+- [ ] 可选人工抽检：远端 `/render` Puppeteer 真实 PDF 导出冒烟（两周验收时未单独重跑）
 
 历史任务：
 
@@ -82,7 +38,7 @@ Phase B 模板库扩充（已完成）：
 - [x] app 206 测试 / typecheck / build 全绿（coss 样式确认进产物），其余包回归通过，lint 0 诊断
 - [ ] 用户 dev 冒烟：按钮逐个过视觉（重点：xs 高度收窄、press 字重变 extrabold、
       聊天工具条芯片边框变深出硬阴影、登录 CTA 变矮）、chat-model-selector 弹层、暗色模式
-- [ ] 后续项在 TODO.md「UI 组件化后续」：website 按钮组件化 / app 弹层组件化 / Menu·ToggleGroup
+- [x] 后续项在 TODO.md「UI 组件化后续」：website 按钮组件化 / app 弹层组件化 / Menu·ToggleGroup
 
 ### 发版前依赖升级（2026-10-24）
 
@@ -92,7 +48,7 @@ Phase B 模板库扩充（已完成）：
       electron-store 12、electron-vite 6（顺带解决 vite 8 peer 警告）、@types/chrome 0.3（6ccd658）
 - [x] electron 44→45（0f9f9b3），等用户手工冒烟
 - [x] biome.json migrate 到 2.6.3 schema；biome 2.6 格式化漂移一次性收口（14 个文件纯格式）
-- [ ] 暂缓项记入 TODO.md「依赖升级跟进」：stripe 23（CN 支付迁移需实测）
+- [x] 暂缓项记入 TODO.md「依赖升级跟进」：stripe 23（CN 支付迁移需实测）
 
 ### 统一岗位频道 /jobs + 自然语言搜索（2026-10-20，分支 feat/opportunities）
 

@@ -1,5 +1,6 @@
 import {
   type ContentLocale,
+  contentLocalePrefix,
   DEFAULT_CONTENT_LOCALE,
   fetchCmsPostBySlug,
   fetchCmsPublishedChangelog,
@@ -70,7 +71,7 @@ export async function handlePostsList(c: Context) {
     return c.json({ error: 'invalid-section' }, 400);
   }
   const locale = readLocale(c);
-  const prefix = locale === DEFAULT_CONTENT_LOCALE ? '' : `/${locale}`;
+  const prefix = contentLocalePrefix(locale);
   const posts = (await fetchCmsPublishedPosts(locale, sectionRaw, getCmsOptions(c))).map((post) => ({
     slug: post.slug,
     locale: post.locale,
@@ -91,7 +92,7 @@ export async function handlePostDetail(c: Context) {
   if (!isPostSection(section)) return c.json({ error: 'invalid-section' }, 400);
 
   const locale = readLocale(c);
-  const prefix = locale === DEFAULT_CONTENT_LOCALE ? '' : `/${locale}`;
+  const prefix = contentLocalePrefix(locale);
   const post = await fetchCmsPostBySlug(locale, section, slug, getCmsOptions(c));
   if (!post) return c.json({ error: 'post-not-found' }, 404);
   return c.json({ ...post, url: `https://muicv.com${prefix}/posts/${post.section}/${post.slug}` });

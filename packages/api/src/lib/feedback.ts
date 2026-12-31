@@ -1,4 +1,5 @@
 import {
+  countCodePoints,
   displayToMicro,
   FEEDBACK_COMMENT_MAX_CHARS,
   FEEDBACK_COMMENT_MIN_CHARS,
@@ -8,6 +9,8 @@ import {
 } from '@muicv/shared';
 
 import { credit, ensureBalance, type WalletEnv } from './wallet.ts';
+
+export { countCodePoints };
 
 /**
  * 消息反馈的业务逻辑：把 messageFeedback 表写入和 tokenLedger 入账串到一起。
@@ -46,11 +49,6 @@ export type RateResult = {
 
 const RATING_REWARD_MICRO = displayToMicro(FEEDBACK_RATING_REWARD);
 const COMMENT_REWARD_MICRO = displayToMicro(FEEDBACK_COMMENT_REWARD);
-
-/** 计算 unicode code point 数（Array.from 会按 code point 切，比 .length 准）。 */
-export function countCodePoints(text: string): number {
-  return Array.from(text).length;
-}
 
 /**
  * 给一条消息打分（praise / dislike）。同 user × messageId 唯一；

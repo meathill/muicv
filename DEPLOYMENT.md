@@ -1,14 +1,14 @@
 # DEPLOYMENT
 
-最后更新：2026-09-11
+最后更新：2026-12-31
 
 Mui简历的**运行时代码**（service deploy 的部分）只有这几个独立部署单元：
 
 | 单元 | 技术栈 | 用途 | 状态 |
 |---|---|---|---|
-| [`packages/api`](./packages/api) | Cloudflare Worker + Browser Rendering + D1 + KV | `/render` PDF 渲染、`/jobs/fetch` JD 抓取、`/waitlist` 收邮箱 | ✅ MVP 可部署 |
-| [`packages/website`](./packages/website) | Next.js 16 + OpenNext + Cloudflare Worker | Web app 本体：landing 页 + dashboard + `/r/render/[token]` 简历渲染 SSR | ✅ MVP 可部署 |
-| [`packages/cms`](./packages/cms) | Payload CMS + Next.js 16 + OpenNext + D1 + R2 | 内容后台：skill 目录、求职博文、更新日志 | 🟡 脚手架已落地，复用现有 D1/R2 |
+| [`packages/api`](./packages/api) | Cloudflare Worker + Browser Rendering + D1 + KV + R2 + Vectorize + Queues | PDF 渲染、JD 抓取、岗位混合检索与定时采集、LLM/语音代理、云同步 | ✅ 生产运行中 |
+| [`packages/website`](./packages/website) | Next.js 16 + OpenNext + Cloudflare Worker | Web 主站：9 语言营销页 + 岗位频道 + 用户后台 + 在线预览与 PDF 模板 SSR | ✅ 生产运行中 |
+| [`packages/cms`](./packages/cms) | Payload CMS + Next.js 16 + OpenNext + D1 + R2 | 内容后台：求职博文、多站点文章、Skill 目录、更新日志、采集岗位 | ✅ 生产运行中 |
 
 Skill 本身（`skills/*/`）**不是**运行时产物——不需要部署，用户通过 `npx skills add meathill/muicv` 直接从公共仓库拉。
 
@@ -130,21 +130,21 @@ pnpm --filter @muicv/api db:migrate:local
 | `db:console -- "SELECT * FROM waitlist"` | 在生产 D1 执行任意 SQL（注意 `--` 后是参数） |
 | `db:console:local -- "..."` | 同上，本地 D1 |
 
-**部署节奏（必须按序）**：
+**日常发版规范（严禁本地手动 deploy）**：
+
+所有 Cloudflare Worker（`muicv-web`、`muicv-cms`、`muicv-api`）均已接入 Git 自动构建部署——推送到 `master` 后 1~2 分钟自动完成构建上线。**禁止在本地手动运行 `opennextjs-cloudflare deploy` 或 `wrangler deploy`**，以免与远端自动构建并发冲突。
+
+涉及跨端契约或首次初始化时的上线顺序：
+1. 若有 D1 迁移（website / api `migrations/*.sql` 或 cms `pnpm --filter @muicv/cms migrate`），先确认迁移兼容并按序应用；
+2. 推送 `master` 触发自动构建部署（`api` 的 `/render` 依赖公网 `muicv.com/r/render/[token]` 模板路由）；
+3. 线上冒烟验证（需携带合法 `mui_` API key）：
 
 ```bash
-# 1. website 先发：api 那边 puppeteer.goto 依赖 muicv.com 的 /r/render/[token] 已上线
-pnpm --filter @muicv/website deploy
-
-# 2. api 后发：第一次发版会触发 v2 deleted_classes 把 BrowserContainer DO 卸掉
-pnpm --filter @muicv/api exec wrangler deploy
-
-# 3. e2e 验证（中文字体、JD 抓取）
 curl -X POST https://api.muicv.com/render \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${MUICV_API_KEY}" \
   -d '{"markdown":"# 张三\n\n上海 · 高级前端\n\n## Summary\n\n一段测试。"}' \
   --output /tmp/test.pdf
-pdftotext /tmp/test.pdf -
 ```
 
 **绑定域名**：
@@ -194,10 +194,11 @@ pdftotext /tmp/test.pdf -
 
 Worker name `muicv-web`。承载：
 
-- `app/(marketing)/page.tsx` — landing + waitlist UI
-- `app/(auth)/sign-in` `/sign-up` — Better Auth 邮箱密码登录注册
-- `app/(dashboard)/dashboard` — 登录后看到的占位页（M3+ 接入余额 / API key）
-- `app/api/auth/[...all]/route.ts` — Better Auth catch-all
+- `app/(zh)/(marketing)` / `app/(en)/en` / `app/(locales)/[locale]` — 9 语言营销页、博客、模板库与 `/jobs` 岗位频道
+- `app/(zh)/(auth)` / `app/(en)/en/(auth)` — Better Auth 邮箱密码与 GitHub OAuth 登录注册
+- `app/(zh)/(dashboard)` / `app/(en)/en/(dashboard)` — 用户后台（余额与订阅、API Key、muirouter 关联、在线预览、云同步、岗位提交记录）
+- `app/(zh)/preview/[token]` & `app/(zh)/r/render/[token]` — 在线简历预览与 Puppeteer PDF SSR 渲染路由
+- `app/api/*` — Better Auth、Stripe webhook/checkout/topup、桌面端与扩展 `/connect` 授权等内部接口
 
 ### 现有绑定（声明在 `wrangler.jsonc`）
 
@@ -287,12 +288,7 @@ pnpm --filter @muicv/website dev:cf
 
 ### 部署
 
-首次部署前在 Cloudflare DNS 给 `muicv.com` 和 `www.muicv.com` 加 proxied 记录指向本 Worker，然后解开 `wrangler.jsonc` 里 routes 节的注释。
-
-```bash
-pnpm --filter @muicv/website cf:build
-pnpm --filter @muicv/website cf:deploy
-```
+`muicv-web` 已绑定 Cloudflare Workers Builds Git 集成，**推送到 `master` 即自动构建并部署**。严禁在本地手动运行 `pnpm --filter @muicv/website deploy`。本地仅运行 `pnpm --filter @muicv/website build` 验证构建。
 
 ### Stripe（M4：付费 token 钱包）
 
@@ -407,13 +403,13 @@ Worker name `muicv-cms`。承载：
 pnpm --filter @muicv/cms exec wrangler secret put PAYLOAD_SECRET
 ```
 
-然后：
+然后创建/应用 CMS 增量迁移，并通过 `git push` 触发 Cloudflare Workers Builds 自动部署（**不要在本地手动跑 `deploy`**）：
 
 ```bash
 pnpm --filter @muicv/cms migrate:create <migration-name> --skip-empty
 pnpm --filter @muicv/cms migrate:status
 pnpm --filter @muicv/cms migrate
-pnpm --filter @muicv/cms deploy
+# 迁移文件入库后 git commit && git push 触发远端自动构建部署
 ```
 
 `migrate` 会读取 `packages/cms/migrations` 和生产 D1 的 `payload_migrations` 表，只执行未应用的 migration。
@@ -431,12 +427,10 @@ MCP tools：
 
 | Tool | 作用 |
 |---|---|
-| `create_post` | 创建 posts 文档；slug 已存在会报错 |
-| `upsert_post` | 按 slug 创建或更新 posts 文档；默认更新已有文章 |
-| `get_post` | 按 slug 查询文章，用于写作前查重 |
-| `create_skill` | 创建 skillExtensions 文档；slug 已存在会报错 |
-| `upsert_skill` | 按 slug 创建或更新 skillExtensions 文档；默认更新已有 skill |
-| `get_skill` | 按 slug 查询 skill，用于写作前查重 |
+| `create_post` / `upsert_post` / `get_post` | 管理 `posts` 集合（按 `locale + slug` 查重，默认 `section="jobs"`） |
+| `create_skill` / `upsert_skill` / `get_skill` | 管理 `skillExtensions` 集合（对应公开路径 `/skills/<slug>`） |
+| `create_changelog` / `upsert_changelog` / `get_changelog` | 管理 `changelog` 集合（支持 Markdown → 结构化 blocks 转换） |
+| `create_article` / `upsert_article` / `get_article` | 管理多站点 `articles` 集合（按 `site + locale + slug` 复合查重） |
 
 所有写入默认都是 `status: "draft"`；只有调用方明确传 `status: "published"` 才会发布。
 文章的 `section` 默认是 `jobs`，对应公开路径 `/posts/jobs/<slug>`；skill 对应公开路径
@@ -683,12 +677,11 @@ npx skills add meathill/muicv -g
 
 ---
 
-## CI / CD（暂缺，Phase 5 再补）
+## CI / CD（Git 自动部署）
 
-目前所有部署都是**手动**跑 `pnpm --filter <pkg> deploy`。未来规划：
-
-- GitHub Actions：main 分支 merge 时自动部署 `packages/api` 到 prod
-- PR 自动部署 preview 环境（`wrangler deploy --env preview`）
+- **Cloudflare Workers（`website` / `cms` / `api`）**：通过 Cloudflare Workers Builds 连接 GitHub `master` 分支，推送后自动构建并发布到生产环境。**严禁本地手动运行 `deploy` 命令**（手动部署会与远端构建并发竞争且缺少远端构建环境变量）。注意 D1 迁移不会随构建自动执行，新增 schema 变更时需按上文对应章节应用迁移。
+- **桌面端（`packages/app`）**：推送 `v*` tag 自动触发 `.github/workflows/release.yml`，并行构建 macOS（签名 + 公证）/ Windows / Linux 安装包并上传至 GitHub Releases。
+- **本地 Whisper 引擎插件**：独立走 `.github/workflows/whisper-engine.yml` 构建并发布到 `whisper-engine-v*` Release。
 
 ---
 

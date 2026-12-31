@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
 
+import { toErrorMessage } from '../lib/error-message.ts';
 import type { AppEnv } from '../middleware/api-key.ts';
 
 const HISTORY_DEFAULT_LIMIT = 20;
@@ -137,7 +138,7 @@ export async function handlePhotoHistory(c: Context<AppEnv>): Promise<Response> 
       }>();
     return c.json({ items: result.results ?? [] });
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const message = toErrorMessage(err);
     console.error('handlePhotoHistory failed', { userId, message });
     return c.json(
       { error: `读取上传历史失败：${message}`, hint: 'D1 binding 或 photoUpload 表可能未就绪（看 migration 0015）' },

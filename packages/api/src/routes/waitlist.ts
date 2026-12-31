@@ -1,3 +1,4 @@
+import { sha256Hex } from '@muicv/shared';
 import type { Context } from 'hono';
 
 import { toErrorMessage } from '../lib/error-message.ts';
@@ -11,15 +12,6 @@ type AppEnv = { Bindings: CloudflareBindings };
  */
 function looksLikeEmail(s: unknown): s is string {
   return typeof s === 'string' && s.length > 0 && s.length < 320 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
-}
-
-/** SHA-256 hex 哈希。用于 ip_hash，避免存原 IP。 */
-async function sha256Hex(input: string): Promise<string> {
-  const data = new TextEncoder().encode(input);
-  const buf = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(buf))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
 }
 
 /**

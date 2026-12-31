@@ -1,3 +1,4 @@
+import { isMuicvApiKeyFormat, sha256Hex } from '@muicv/shared';
 import type { Context, MiddlewareHandler } from 'hono';
 
 export type AppEnv = {
@@ -7,16 +8,6 @@ export type AppEnv = {
     keyId?: string;
   };
 };
-
-const KEY_PATTERN = /^mui_[A-Za-z0-9]{32}$/;
-
-async function sha256Hex(input: string): Promise<string> {
-  const data = new TextEncoder().encode(input);
-  const buf = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(buf))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-}
 
 /**
  * 校验 Authorization header，set userId / keyId 进 context；
@@ -31,7 +22,7 @@ async function verifyKey(c: Context<AppEnv>, authHeader: string): Promise<Respon
     return c.json({ error: 'authorization 必须是 "Bearer <key>" 格式' }, 401);
   }
   const key = match[1] ?? '';
-  if (!KEY_PATTERN.test(key)) {
+  if (!isMuicvApiKeyFormat(key)) {
     return c.json({ error: 'api key 格式不合法（应该是 mui_ 开头 36 字符）' }, 401);
   }
 

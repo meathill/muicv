@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
 
+import { toErrorMessage } from '../lib/error-message.ts';
 import type { AppEnv } from '../middleware/api-key.ts';
 
 const MAX_SIZE_BYTES = 20 * 1024 * 1024;
@@ -195,7 +196,7 @@ export async function handleMediaHistory(c: Context<AppEnv>): Promise<Response> 
       .all<UploadedMediaRow>();
     return c.json({ items: result.results ?? [] });
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const message = toErrorMessage(err);
     console.error('handleMediaHistory failed', { userId, message });
     return c.json(
       {
@@ -223,7 +224,7 @@ export async function handleDeleteAllMedia(c: Context<AppEnv>): Promise<Response
       c.env.MUICV_API_DB.prepare('SELECT r2Key FROM photoUpload WHERE userId = ?').bind(userId).all<StoredObjectRow>(),
     ]);
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const message = toErrorMessage(err);
     console.error('handleDeleteAllMedia list failed', { userId, message });
     return c.json(
       {
@@ -243,7 +244,7 @@ export async function handleDeleteAllMedia(c: Context<AppEnv>): Promise<Response
       await c.env.MUICV_PHOTOS.delete(keys.slice(i, i + R2_DELETE_BATCH));
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = toErrorMessage(error);
     console.error('delete media objects failed', { userId, count: keys.length, message });
     return c.json({ error: `R2 对象删除失败：${message}` }, 500);
   }
@@ -257,7 +258,7 @@ export async function handleDeleteAllMedia(c: Context<AppEnv>): Promise<Response
   } catch (err) {
     // R2 已删成功但审计行没清掉：物理对象已没了，下次重试这些 key 会 404（R2 delete 幂等），
     // 不阻断用户，但要 surface 真实错误便于排查。
-    const message = err instanceof Error ? err.message : String(err);
+    const message = toErrorMessage(err);
     console.error('handleDeleteAllMedia purge audit failed', { userId, message });
     return c.json(
       {

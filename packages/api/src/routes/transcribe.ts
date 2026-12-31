@@ -1,6 +1,7 @@
 import { displayToMicro, insufficientBalanceError, STT_TRANSCRIBE_RATE_PER_MIN } from '@muicv/shared';
 import type { Context } from 'hono';
 
+import { toErrorMessage } from '../lib/error-message.ts';
 import { TranscribeError, transcribeAudio } from '../lib/transcribe.ts';
 import { charge, ensureBalance } from '../lib/wallet.ts';
 import type { AppEnv } from '../middleware/api-key.ts';
@@ -79,7 +80,7 @@ export async function handleTranscribe(c: Context<AppEnv>): Promise<Response> {
     return c.json(
       {
         error: '转写失败',
-        detail: err instanceof Error ? err.message : String(err),
+        detail: toErrorMessage(err),
       },
       502,
     );

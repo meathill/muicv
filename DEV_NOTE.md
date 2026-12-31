@@ -2,7 +2,7 @@
 
 长期开发知识沉淀。记录决策依据、踩坑、框架/基建知识，避免日后重复。
 
-最后更新：2026-12-29
+最后更新：2026-12-31
 
 ---
 
@@ -22,7 +22,7 @@
 
 ## 浏览器扩展（任意页面提交岗位，2026-10-20 重做）
 
-- **不再连接桌面端**：扩展独立工作，用户在 popup 填自己的 `mui_` API key（存 `chrome.storage.local`），直连 `api.muicv.com`。
+- **不再连接桌面端**：扩展独立工作，直连 `api.muicv.com`（凭证存 `chrome.storage.local`）。0.3.1 起默认走 `identity.launchWebAuthFlow` 复用网站 `/connect`（与 `/en/connect`）OAuth 式一键登录（回跳白名单放行 `https://<ext-id>.chromiumapp.org/` 与 `https://<hash>.extensions.allizom.org/`，见 `packages/website/lib/connect-redirect.ts`），手动粘贴 `mui_` API key 收进高级选项。
   API CORS 放行 `chrome-extension://` / `moz-extension://`（Bearer 鉴权、不带 cookie）。桌面端的 loopback bridge / 配对 / `extension:*` IPC 已删除；桌面端只保留岗位导入流水线（`jd-pipeline.ts`，deep link `muicv://import-jd` 与岗位搜索面板共用，推送 `jobs:pipeline`）。
 - 权限只有 `storage` / `activeTab` / `scripting`，无 host_permissions、无 content script。用户点开 popup 才注入 `inject.js`：
   Readability 正文 → turndown markdown（截断 20k 字符）+ 标题 + URL + 仅含 JobPosting 的 JSON-LD + 外链（≤200）。不上传整页 HTML。
@@ -54,8 +54,8 @@
 - **CMS importMap 要提交**：Payload 插件的客户端组件（例如 R2 的 `R2ClientUploadHandler`）必须在 `app/(payload)/admin/importMap.js` 里注册；空 importMap 会让 admin 页面 200 但前端空白。修改 Payload config / 插件 / 自定义 admin 组件后运行 `pnpm --filter @muicv/cms generate:importmap` 并提交生成文件。
 - **CMS 不启用 `sharp`**：Cloudflare Worker 不能可靠运行 native `sharp`，OpenNext 二次打包也会遇到 `sharp-<hash>` 虚拟 require 解析失败；当前 media collection 只做 R2 存储，不做服务端裁图。
 - **CMS migration 流程**：本地生成 migration 用 `pnpm --filter @muicv/cms migrate:create <name> --skip-empty`，脚本会注入一次性本地 `PAYLOAD_SECRET` 和 `NEXT_PHASE='phase-production-build'`；应用到生产 D1 用 `pnpm --filter @muicv/cms migrate`，内部会读取 `payload_migrations`，只把 pending migration 转成 SQL 并通过 `wrangler d1 execute muicv --remote --file` 执行。
-- **CMS MCP 只做本地 stdio 入口**：`packages/cms/mcp/server.ts` 通过现有 `cms.muicv.com/api/*` 写 posts / skillExtensions / changelog，不新增 Worker，也不要求新的 D1/R2。鉴权优先用 Payload Users 里生成的 `MUICV_CMS_API_KEY`，MCP client 会发 `Authorization: users API-Key <key>`；`MUICV_CMS_TOKEN` 和邮箱密码只作为兜底。
-- **CMS MCP 工具集（三类内容各一组）**：每类内容都给 `create_*` / `upsert_*` / `get_*` 三个工具，slug 作主键（post 用 `${section}/${slug}` 复合键，避免不同 section 同名）。**写之前必查重**：`create_*` slug 存在直接报错，`upsert_*` 默认更新。Payload mutation 返回结构包到 `result.doc` 里，client 解析时若假设是裸 doc 会报 cannot read properties of undefined；统一在 `payload-client.ts` 兜底解构。changelog 还有专门的 `changelog-input.ts` 做 markdown → blocks 的转换 + 校验，留单测保护。
+- **CMS MCP 只做本地 stdio 入口**：`packages/cms/mcp/server.ts` 通过现有 `cms.muicv.com/api/*` 写 posts / skillExtensions / changelog / articles，不新增 Worker，也不要求新的 D1/R2。鉴权优先用 Payload Users 里生成的 `MUICV_CMS_API_KEY`，MCP client 会发 `Authorization: users API-Key <key>`；`MUICV_CMS_TOKEN` 和邮箱密码只作为兜底。
+- **CMS MCP 工具集（四类内容各一组）**：`posts` / `skillExtensions` / `changelog` / `articles` 各提供 `create_*` / `upsert_*` / `get_*` 三个工具（`posts` 按 `(locale, slug)` 查重，`articles` 按 `(site, locale, slug)` 查重，支持 `muicv` / `dyqr` / `taomenu` / `muirouter` / `gamebook` / `muistory` 多站点博客）。**写之前必查重**：`create_*` 存在直接报错，`upsert_*` 默认更新。Payload mutation 返回结构包到 `result.doc` 里，client 解析时若假设是裸 doc 会报 cannot read properties of undefined；统一在 `payload-client.ts` 兜底解构。changelog 还有专门的 `changelog-input.ts` 做 markdown → blocks 的转换 + 校验，留单测保护。
 - **CMS 公开内容 read access 必须限 published**：`posts` / `skillExtensions` / `changelog` 的公开 REST 只返回 `status='published'`，登录用户仍可读全部。website 通过 `@muicv/shared` 的 `fetchCms*` helpers 读 Payload REST；CMS 不可用时返回空内容，不再 fallback 到 seed。
 - **`.prose-mui` 列表 marker 必须显式声明**：Tailwind preflight 把 `ul / ol` 的
   `list-style` reset 成 `none`。CMS 渲染的 markdown 内容用 `.prose-mui` 作 wrapper，里面要
@@ -147,12 +147,9 @@
   仍要手动跑；顺序是「先 push（或至少先应用 migration）+ 迁移已应用」，
   否则 Worker 代码与库表结构会错配（曾出现：迁移已加 locale 列、Worker 还是旧版，
   查询直接 400 "The following path cannot be queried: locale"）。
-- **必须 `export const dynamic = 'force-dynamic'`** 在用到 D1 的 SSR 页面顶部。
-  否则 build 时 prerender 拿不到 Cloudflare bindings，构建直接失败。
-  目前 `app/(marketing)/page.tsx` 因为 nav 要根据登录态切显，强制 SSR。
-- `worker-configuration.d.ts`（14k+ 行，wrangler 自动生成）不要 review、不要手改；
-  跑 `pnpm --filter @muicv/website cf-typegen` 重新生成即可。
-- 本地开发两套：`pnpm dev` 是纯 Next.js，最快；`pnpm dev:cf` 走 Wrangler，更贴近生产 Worker 行为。
+- **必须 `export const dynamic = 'force-dynamic'`** 在用到 D1 的动态 SSR 页面顶部（如 dashboard / admin / preview），否则 build 时 prerender 拿不到 Cloudflare bindings 导致构建失败（营销首页已拆出客户端 `<Header>` 登录态并转为静态 ISR，例外是按需 ISR 的 `/jobs/o/[id]` 在运行时才直读同库 D1，见下文缓存栈）。
+- `worker-configuration.d.ts`（14k+ 行，wrangler 自动生成，已 gitignore）不要手改；跑 `pnpm --filter @muicv/website cf-typegen` 重新生成即可。
+- 本地开发两套：`pnpm dev` 是纯 Next.js，最快；`pnpm dev:cf` 走 Wrangler，更贴近生产 Worker 行为。注意 Next 16 dev 默认只放行 `localhost`，用 `127.0.0.1` 访问会跨域拦截 `/_next/*` 脚本导致 SSR 正常但客户端静默不 hydration（点击无响应），`next.config.ts` 已显式配 `allowedDevOrigins: ['127.0.0.1']`（仅开发期生效）。
 - **缓存栈（2026-10 恢复，额度危机解除；2026-12-29 issue #32 校准）**：`open-next.config.ts` 用 R2（`site-cache`）
   + regional long-lived + DO Queue，并开 Workers Cache（`wrangler.jsonc` 顶层 `[cache]`）。
   TTL 分层：详情/营销静态页 `revalidate=604800`（1 周），列表页/采集岗位详情 `/jobs/o/[id]`/sitemap `3600`（1 小时），
@@ -186,7 +183,7 @@
 > BreadcrumbList）、metadata API、动态 OG 图、GA4 + Web Vitals 上报、HTTP 安全 headers。
 > 这里只记关键决策和踩坑，常规 Next.js metadata API 不重复。
 
-- **首页禁 `force-dynamic`，保留 ISR 语义**：登录态徽章拆到 `<Header>` 客户端 `useSession`，主体内容静态化；R2 ISR 当前临时停用，恢复后继续使用该缓存链路。`sitemap.ts` 同步 `revalidate = 3600`。
+- **首页禁 `force-dynamic`，保留 ISR 语义**：登录态徽章拆到 `<Header>` 客户端 `useSession`，主体内容静态化，走 OpenNext R2 ISR + Workers Cache（`revalidate = 604800`）。`sitemap.ts` 同步 `revalidate = 3600`。
 - **website 读 CMS 内容走 `force-cache`**：`packages/website/lib/cms-content.ts` 给 shared CMS helper 传缓存模式，让首页 / 文章 / skill / changelog 按各自 `revalidate` 刷新。API 内容端点不传该选项，继续沿用 shared 默认 `no-store`，避免公开 API 返回旧内容。
 - **动态 OG（per-post / per-skill）—— Satori 在 edge runtime 的字体踩坑**：
   - Satori（next/og 内部）只认 **TTF / OTF / WOFF**，**不认 WOFF2**：WOFF2 需要 brotli 解压，Satori 没带；用 WOFF2 渲染时抛异常 → CF Worker 直接 1101。
@@ -337,7 +334,10 @@
   ```
   验证 `cat $ELE/path.txt` + `ls $ELE/dist/Electron.app/Contents/Frameworks/`。升 electron
   版本后第一次 `pnpm install` 大概率复现。另：`dev` 脚本只在 packages/app（根目录没有），
-  要 `pnpm --filter @muicv/app run dev` 或 `cd packages/app && pnpm run dev`。
+  要 `pnpm --filter @muicv/app run dev` 或 `cd packages/app && pnpm run dev`。根目录 `.npmrc` 已配 `electron_mirror` / `electron_builder_binaries_mirror` 国内镜像加速二进制拉取。
+- **原生 ESM 下主进程禁顶层 `const __dirname`（commit `55c3c5b`）**：electron-vite 打包 main / preload 为单 chunk ESM 时，若业务源码或依赖垫片声明顶层 `const __dirname = ...`，合并产物会触发 `SyntaxError: Identifier '__dirname' has already been declared` 启动即崩。Node >= 22 环境下统一直接用 `import.meta.dirname`（赋给 `currentDir` 等非保留名），不要再手写 `fileURLToPath` 赋给 `__dirname`（注：CMS 的 `payload.config.ts` 受 Next/Turbopack 限制例外，见 CMS 章节）。
+- **必须显式关闭 OpenAI Agents SDK 的 Tracing 导出（commit `498325f`）**：`@openai/agents` 顶层 `run()` 默认会把运行 trace 异步上报到 OpenAI 官方 tracing 端点；桌面端走 `api.muicv.com`（`mui_` key）或 OpenCode Go / 自定义 BYOK 时会导致后台鉴权报错与无谓外连。`runtime.ts` 统一实例化 `new Runner({ tracingDisabled: true })` 并调 `agentRunner.run(...)`，禁止回退裸 `run()`。
+- **创建即自动执行的对话模式（`job-match`，commit `b77a598`）**：新建「岗位库匹配」对话时，`store.createConversation(type, title, autoText)` 把 `matchAutoPromptFor(utcOffset)` 挂入 `autoSend: { convId, text }`，`ChatView` 在空会话挂载时一次性消费并发出合成 user 消息（用户可见、可复述，且禁止 agent 中途 `ask_question` 打断），与 `muicv-jobs` 单 JD 落盘深度分析划清边界。
 
 ## packages/app UI 架构（IDE 三栏 + 多 profile）
 
@@ -672,22 +672,17 @@ Stripe price ID 只在 `packages/website/lib/stripe-prices.ts`。算法：
   和 `outputRate`（同口径，给 completion）。新公式
   `ceil((prompt × inputRate + completion × outputRate) × 1.1 × TOKEN_PRECISION)` 直接返 μtoken，
   取整在 μ 层（4 位精度），上面那个溢扣问题彻底没了。
-- **当前支持 model**：`gpt-5.4` / `mimo-v2.5-pro`（默认）/ `mimo-v2.5`。
-  锚点 1 显示 token = $1e-5（从 Pro 套餐 500k/$4.99 反推）。Xiaomi 价以 ¥7/USD 折算到
-  USD 后再算 rate。表外 model（含老的 `gpt-5.5` / `gpt-4o-mini`）一律 400 `unsupported_model`，
-  让客户端显式升级 `defaultModel`——不用 fallback rate 是为了避免悄悄按错价格扣。
+- **当前支持 model（以 2026-09-23 模型换代为准，详见下文「LLM 供给切换」）**：`mimo-v2.6-flash`（默认，OpenCode Go 全模态）/ `deepseek-v4.1-flash`（OpenCode Go 多模态）/ `gpt-6-luna` / `gpt-6-sol`（OpenAI 升级档）。
+  锚点 1 显示 token = $1e-5（从 Pro 套餐 500k/$4.88 反推）。表外未知 model 一律 400 `unsupported_model`（历史已下架 id 如 `mimo-v2.5*` / `deepseek-v4-flash*` / `gpt-5.*` 走 `LLM_MODEL_ALIASES` 自动映射），不用 fallback rate 避免悄悄按错价格扣。
 - **下架 model 客户端静默回退**：app `main/store.ts:getConfig` 在 `customLlmBase` 为空
-  （走平台路径）时用 `normalizeModel(storedModel)` 兜底，已下架的 id（如 `gpt-5.5`）回退
-  到 `DEFAULT_LLM_MODEL`（当前 `mimo-v2.5-pro`），**不弹窗 / 不打断用户**；自带 BYOK
+  （走平台路径）时用 `normalizeModel(storedModel)` 兜底，先过 `resolveModelAlias`，仍未知的回退
+  到 `DEFAULT_LLM_MODEL`（当前 `mimo-v2.6-flash`），**不弹窗 / 不打断用户**；自带 BYOK
   endpoint 时不 normalize，用户可以填任意 model id。下架一个 model 的 checklist：
-  `LLM_PRICING` / `LLM_DISPLAY_META` 删条目 → 调 `DEFAULT_LLM_MODEL` / `isDefault` →
+  `LLM_PRICING` / `LLM_DISPLAY_META` 删条目并加 `LLM_MODEL_ALIASES` → 调 `DEFAULT_LLM_MODEL` / `isDefault` →
   顺手扫 `routes.test.ts` / `pricing.test.ts` 里硬编码的旧 id → 文案里旧 id 提示。
-- **平台第二上游**：`packages/api/src/routes/llm.ts` 在余额 > 0 路径里按 `model.startsWith('mimo-')`
-  分流：`mimo-*` 走 Xiaomi（`https://token-plan-cn.xiaomimimo.com`，`MIMO_API_KEY`），
-  其它走 OpenAI（`https://api.openai.com`，`OPENAI_API_KEY`）。muirouter fallback 路径
-  不被本表约束（其 model 列表由 muirouter 端管理）。前缀分流的取舍：客户端零改动、
-  未来加 deepseek/moonshot 一行 case 即可；缺点是 model id 命名空间冲突时会路由错
-  （目前 `mimo-` / `gpt-` 前缀够独特）。
+- **平台多上游表驱动分流**：`packages/api/src/routes/llm.ts` 在余额 > 0 路径里按 `LLM_PRICING[model].upstream`
+  查表分流（2026-08 起取代早期 `mimo-*` Xiaomi 直连前缀判断）：`opencode-go` 走 OpenCode Go（`OPENCODE_GO_API_KEY`），
+  `openai` 走 OpenAI（`OPENAI_API_KEY`）。muirouter fallback 路径不被本表约束（其 model 列表由 muirouter 端管理）。
 - **prompt cache 命中分价（issue #4，2026-05-08；2026-05-10 校准）**：`LLM_PRICING` 加 `cachedInputRate`，
   从 `usage.prompt_tokens_details.cached_tokens` 读出命中数。**OpenAI 约定 cached_tokens
   已计入 prompt_tokens**，所以 `computeLlmCharge` 内部 `fresh = prompt - cached` 后分别按
@@ -812,7 +807,7 @@ dashboard 或 app 点关联
 
 ### LLM 分流（packages/api/src/routes/llm.ts）
 
-- muicv `tokenBalance.balance > 0` → 走 OPENAI_API_KEY，扣 muicv 余额
+- muicv `tokenBalance.balance > 0` → 按 `LLM_PRICING[model].upstream` 走平台 `OPENCODE_GO_API_KEY` 或 `OPENAI_API_KEY`，扣 muicv 余额
 - 余额=0 + 有 muirouterLink → 解密 access_token（必要时 refresh）走 muirouter，**不**扣 muicv；客户端没传 model 时注入 muirouterLink.defaultModel
 - 余额=0 + 无 link → 402 insufficient_balance
 
@@ -855,14 +850,10 @@ dashboard 或 app 点关联
 
 ## 测试
 
-- **node:test + 默认 ts 直接跑**（`node --test`）；不要引 vitest / jest，除非有强需求。
-- `packages/shared` 覆盖核心工具：pricing（含 getPlanLabel）/ format / resume-sync /
-  hsm-client / muirouter-oauth + smoke test，46 个 case。
-- `packages/api` 用 Hono 的 `app.request()` 测路由，不需要 wrangler / miniflare；
-  覆盖入口校验、CORS 白名单、api-key middleware 各分支（共 21 个 case）。
-- `packages/app` 测纯逻辑 helper（chat-utils 等），不测 React 组件 / IPC —— 投入
-  比回报大，留给手测和 dogfood。
-- D1 binding 在测试里用极简 mock（`prepare/bind/run/first` 全部返回 stub）。
+- **node:test + 默认 ts 直接跑**（`node --test`）；不要引 vitest / jest，除非有强需求。全仓 `pnpm -r test` 覆盖 `shared` / `api` / `app` / `cms` / `extension` / `website` 六个包。
+- `packages/shared` 覆盖跨端核心工具：pricing / API Key 格式 / format / resume-sync / hsm-client / muirouter-oauth / cms-content / jd / jobs 检索构件 / sample-templates 与 template-resume。
+- `packages/api` 用 Hono 的 `app.request()` + 内存 SQLite D1 stub（`test/helpers/sqlite-d1.ts`）测全部路由、鉴权、钱包原子性、LLM 用量、STT/TTS、定时采集与岗位异步提交队列，无需启动 wrangler / miniflare。
+- `packages/app`、`packages/website`、`packages/extension` 只测纯逻辑 helper 与状态机，不测 React 组件 / Electron IPC / 真实外部站点；`packages/cms` 测 collection 配置契约、Drizzle 日期转换容错、MCP 输入转换与 Payload client。
 
 ## 提交前跑 biome（pre-commit hook）
 
@@ -1000,12 +991,7 @@ $10/月订阅）提供 ~25 个开源模型的 OpenAI 兼容 REST（`https://open
 - reasoning effort 仍是 UI 四档（low~xhigh，默认 xhigh），GPT-6 原生支持 none~max，我方四档是其子集，无需扩档。
 - `getModelBudget` 不变：mimo 系 800k，其余 204.8k（GPT-6 虽有 1M context，仍按 256k 保守值防历史爆炸）。
 
-**最终矩阵**：默认文本 `deepseek-v4.1-flash`@oc-go（原生多模态，2026-09 从 `deepseek-v4-flash`
-升级）；语音理解 `mimo-v2.5`@oc-go（同 id 从 Xiaomi
-直连迁过来，价格不变用户无感）；升级档 `gpt-5.6-luna/terra/sol`@OpenAI（luna 是便宜档
-$0.2/$1.2 per 1M、terra $2/$12、sol 官方校准 $4/$20）。下架 gpt-5.4 /
-mimo-v2.5-pro：normalizeModel 静默回退新默认。Xiaomi completion 直连退役，MIMO_API_KEY 只剩
-TTS 在用。
+**历史过渡矩阵（2026-08~09 早期，已被上方 2026-09-23 换代取代）**：曾以 `deepseek-v4.1-flash`@oc-go 为默认文本、`mimo-v2.5`@oc-go 仅作语音理解、`gpt-5.6-luna/terra/sol`@OpenAI 作升级档；2026-09-23 起默认已切至原生全模态 `mimo-v2.6-flash`（开启 `supportsVision: true`），升级档切至 `gpt-6-luna/sol`。Xiaomi completion 直连退役，`MIMO_API_KEY` 只剩 TTS 在用。
 
 **DeepSeek V4.1 Flash 升级（2026-09）**：4.1 起原生多模态，于是：
 - 移除 `deepseek-v4-flash-vision-exp` 视觉实验变体——不再需要"带图时自动切 vision 模型"
@@ -1013,8 +999,7 @@ TTS 在用。
 - `deepseek-v4-flash` 与 `deepseek-v4-flash-vision-exp` 都进 `LLM_MODEL_ALIASES` 重定向到
   4.1。后者必须保留：**旧版本 app（≤0.5.8）带图时会主动发 vision-exp**，不加 alias 会 400。
 - 计费沿用 v4-flash 现价（input 0.02 / cached 0.002 / output 0.08）。
-- 模型"能否收图"的能力门 `modelSupportsVision` 保留——mimo 系仍不收图，只删了按输入内容
-  分流，不是删能力门。
+- 模型"能否收图"的能力门 `modelSupportsVision` 保留（未知模型默认 false 防炸 404；当前在售 4 款平台模型均为 true）。
 
 **OpenCode Go 关键事实 / 风险备忘**：
 - 订阅是**单人共享配额**（月上限 $60 / 5h 窗口 $12）：当多租户生产上游会被打爆出 429；

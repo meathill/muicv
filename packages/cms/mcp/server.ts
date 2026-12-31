@@ -16,14 +16,7 @@ import {
   normalizeUpsertChangelogInput,
   upsertChangelogInputSchema,
 } from './changelog-input.ts';
-import {
-  type CmsArticleDocument,
-  CmsAuthError,
-  type CmsChangelogDocument,
-  CmsClient,
-  type CmsPostDocument,
-  type CmsSkillDocument,
-} from './payload-client.ts';
+import { CmsAuthError, CmsClient } from './payload-client.ts';
 import {
   createPostInputSchema,
   getPostInputSchema,
@@ -40,19 +33,20 @@ import {
   normalizeUpsertSkillInput,
   upsertSkillInputSchema,
 } from './skill-input.ts';
+import {
+  errorResult,
+  jsonResult,
+  toArticleResult,
+  toChangelogResult,
+  toPostResult,
+  toSkillResult,
+  withToolErrors,
+} from './tool-helpers.ts';
 
 const server = new McpServer({
   name: 'muicv-cms',
   version: '0.1.0',
 });
-
-type ToolTextResult = {
-  isError?: boolean;
-  content: Array<{
-    type: 'text';
-    text: string;
-  }>;
-};
 
 server.registerTool(
   'create_post',
@@ -403,112 +397,3 @@ main().catch((error: unknown) => {
   }
   process.exit(1);
 });
-
-async function withToolErrors(callback: () => Promise<ToolTextResult>): Promise<ToolTextResult> {
-  try {
-    return await callback();
-  } catch (error: unknown) {
-    return errorResult(formatErrorMessage(error));
-  }
-}
-
-function jsonResult(value: unknown): ToolTextResult {
-  return {
-    content: [
-      {
-        type: 'text' as const,
-        text: JSON.stringify(value, null, 2),
-      },
-    ],
-  };
-}
-
-function errorResult(message: string): ToolTextResult {
-  return {
-    isError: true,
-    content: [
-      {
-        type: 'text' as const,
-        text: message,
-      },
-    ],
-  };
-}
-
-function formatErrorMessage(error: unknown): string {
-  if (error instanceof CmsAuthError) {
-    return error.message;
-  }
-
-  if (error instanceof Error) {
-    return error.message;
-  }
-
-  return String(error);
-}
-
-function toPostResult(post: CmsPostDocument) {
-  // zh-CN 是默认语言，站内不加前缀；其余语言走 /<locale>/posts/...（en 沿用现有 /en）。
-  const prefix = post.locale === 'zh-CN' ? '' : `/${post.locale}`;
-  return {
-    id: post.id,
-    slug: post.slug,
-    locale: post.locale,
-    section: post.section,
-    status: post.status,
-    title: post.title,
-    url: `https://muicv.com${prefix}/posts/${post.section}/${post.slug}`,
-    cmsUrl: `${process.env.MUICV_CMS_URL ?? 'https://cms.muicv.com'}/admin/collections/posts/${post.id}`,
-    updatedAt: post.updatedAt,
-  };
-}
-
-function toSkillResult(skill: CmsSkillDocument) {
-  return {
-    id: skill.id,
-    slug: skill.slug,
-    status: skill.status,
-    title: skill.title,
-    publisher: skill.publisher,
-    url: `https://muicv.com/skills/${skill.slug}`,
-    cmsUrl: `${process.env.MUICV_CMS_URL ?? 'https://cms.muicv.com'}/admin/collections/skillExtensions/${skill.id}`,
-    updatedAt: skill.updatedAt,
-  };
-}
-
-function toChangelogResult(item: CmsChangelogDocument) {
-  return {
-    id: item.id,
-    slug: item.slug,
-    status: item.status,
-    title: item.title,
-    version: item.version,
-    url: 'https://muicv.com/changelog',
-    cmsUrl: `${process.env.MUICV_CMS_URL ?? 'https://cms.muicv.com'}/admin/collections/changelog/${item.id}`,
-    updatedAt: item.updatedAt,
-  };
-}
-
-function toArticleResult(article: CmsArticleDocument) {
-  const siteUrls: Record<string, string> = {
-    muicv: 'https://muicv.com',
-    dyqr: 'https://dyqr.net',
-    taomenu: 'https://taomenu.com',
-    muirouter: 'https://muirouter.com',
-    gamebook: 'https://muistory.com',
-    muistory: 'https://muistory.com',
-  };
-  const base = siteUrls[article.site] ?? 'https://muistory.com';
-  const url = `${base}/blog/${article.slug}`;
-  return {
-    id: article.id,
-    site: article.site,
-    slug: article.slug,
-    locale: article.locale,
-    status: article.status,
-    title: article.title,
-    url,
-    cmsUrl: `${process.env.MUICV_CMS_URL ?? 'https://cms.muicv.com'}/admin/collections/articles/${article.id}`,
-    updatedAt: article.updatedAt,
-  };
-}

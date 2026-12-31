@@ -1,3 +1,5 @@
+import { sha256Hex } from './jd.ts';
+
 /**
  * 简历素材云同步常量 + 校验 + hash 工具。website / api 两端共用。
  *
@@ -86,11 +88,7 @@ export async function hashResumeFiles(files: Record<string, string>): Promise<st
   for (const k of keys) {
     parts.push(`${k} ${files[k]} `);
   }
-  const data = new TextEncoder().encode(parts.join(''));
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(hashBuffer))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
+  return sha256Hex(parts.join(''));
 }
 
 /**

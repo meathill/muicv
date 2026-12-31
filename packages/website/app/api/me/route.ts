@@ -1,4 +1,4 @@
-import { microToDisplay, planFromPriceId } from '@muicv/shared';
+import { isMuicvApiKeyFormat, microToDisplay, planFromPriceId } from '@muicv/shared';
 import { and, eq, isNull } from 'drizzle-orm';
 
 import { hashApiKey } from '@/lib/api-key';
@@ -34,7 +34,7 @@ export async function GET(request: Request) {
     return Response.json({ error: 'authorization 必须是 "Bearer <key>" 格式' }, { status: 401 });
   }
   const key = m[1] ?? '';
-  if (!/^mui_[A-Za-z0-9]{32}$/.test(key)) {
+  if (!isMuicvApiKeyFormat(key)) {
     return Response.json({ error: 'api key 格式不合法' }, { status: 401 });
   }
 

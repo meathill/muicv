@@ -1,4 +1,5 @@
 import {
+  countCodePoints,
   FEEDBACK_COMMENT_MAX_CHARS,
   FEEDBACK_COMMENT_MIN_CHARS,
   FEEDBACK_COMMENT_REWARD,
@@ -309,8 +310,4 @@ function RatingButton({
       <span>{label}</span>
     </button>
   );
-}
-
-function countCodePoints(text: string): number {
-  return Array.from(text).length;
 }

@@ -1,5 +1,7 @@
 import { Buffer } from 'node:buffer';
 
+import { toErrorMessage } from './error-message.ts';
+
 /**
  * STT 转写：Cloudflare Workers AI Whisper。issue #1 M1。
  *
@@ -56,7 +58,7 @@ export async function transcribeAudio(audio: Uint8Array, env: TranscribeEnv): Pr
   } catch (err) {
     throw new TranscribeError({
       error: 'Workers AI Whisper 调用失败',
-      cause: err instanceof Error ? err.message : String(err),
+      cause: toErrorMessage(err),
     });
   }
 
