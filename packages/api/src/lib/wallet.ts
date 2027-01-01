@@ -27,8 +27,7 @@ export type WalletEnv = {
 };
 
 export type ChargeResult =
-  | { ok: true; balance: number }
-  | { ok: false; balance: number; reason: 'insufficient_balance' | 'no_user' };
+  { ok: true; balance: number } | { ok: false; balance: number; reason: 'insufficient_balance' | 'no_user' };
 
 export type CreditMeta = Record<string, unknown>;
 

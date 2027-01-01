@@ -48,6 +48,9 @@ pnpm --filter @muicv/website test
 
 ```bash
 pnpm run lint
+pnpm run typecheck
+# 或按包单独跑类型检查：
+pnpm --filter @muicv/api typecheck
 pnpm --filter @muicv/app typecheck
 pnpm --filter @muicv/extension typecheck
 ```

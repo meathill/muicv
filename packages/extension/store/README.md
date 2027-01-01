@@ -13,12 +13,14 @@
 Mui Resume lets a signed-in muicv user save job postings from the page they are currently viewing into their muicv job pool (public or private), so they can search, match and apply from muicv.
 
 **Permission justifications**
+
 - `activeTab`: only when the user clicks the toolbar button, to read the current tab's URL and title and decide whether the page contains job postings. There is no access to any other tab and no background access.
 - `scripting`: injects a one-shot script into the active tab after the user's click. It reads the page's structured job data (JSON-LD) and its readable text, which are then sent to the muicv API for extraction.
 - `storage`: stores the user's muicv API key and the ids of pending submissions locally, so that a result can still be shown after the popup is reopened.
 - Host permissions: none. Remote code: none. All code ships in the package.
 
 **Data usage disclosures** (check these)
+
 - _Authentication information_: the muicv API key the user pastes in.
 - _Website content_: the URL, title and text of the page the user explicitly submits.
 - Do not check: personally identifiable info, health, financial, personal communications, location, web history, user activity.

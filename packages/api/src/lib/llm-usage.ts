@@ -177,10 +177,11 @@ export function extractUsageFromResponsesJson(json: unknown): LlmUsage | null {
   const outputTokens = usage.output_tokens;
   if (typeof inputTokens !== 'number' || typeof outputTokens !== 'number') return null;
   const details = usage.input_tokens_details as { cached_tokens?: number } | undefined;
+  const totalTokens = usage.total_tokens;
   return {
     prompt_tokens: inputTokens,
     completion_tokens: outputTokens,
-    total_tokens: usage.total_tokens as number | undefined,
+    ...(typeof totalTokens === 'number' ? { total_tokens: totalTokens } : {}),
     cached_tokens: details?.cached_tokens ?? 0,
   };
 }

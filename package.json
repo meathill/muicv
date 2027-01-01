@@ -10,6 +10,7 @@
     "format": "biome format --write",
     "lint": "biome check",
     "lint:fix": "biome check --write",
+    "typecheck": "pnpm -r run typecheck",
     "prepare": "git config core.hooksPath .githooks"
   },
   "keywords": [],
@@ -17,7 +18,7 @@
   "license": "UNLICENSED",
   "packageManager": "pnpm@10.33.2",
   "devDependencies": {
-    "@biomejs/biome": "^2.6.4",
-    "wrangler": "^4.157.0"
+    "@biomejs/biome": "^2.6.12",
+    "wrangler": "^4.177.0"
   }
 }

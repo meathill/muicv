@@ -56,7 +56,11 @@ export async function handleJobsCommunityList(c: Context<AppEnv>): Promise<Respo
   const q = c.req.query('q');
   const site = c.req.query('site');
   const offset = Number(c.req.query('offset') ?? '0') || 0;
-  const rows = await searchPublishedJds(c.env, { q, site, offset });
+  const rows = await searchPublishedJds(c.env, {
+    ...(q !== undefined ? { q } : {}),
+    ...(site !== undefined ? { site } : {}),
+    offset,
+  });
   return c.json({ items: rows.map(publicJd) });
 }
 

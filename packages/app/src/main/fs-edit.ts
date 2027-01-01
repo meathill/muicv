@@ -25,13 +25,7 @@ const ALLOWED_EXTS = new Set(['.md', '.markdown', '.json']);
 export type WriteResult = { ok: true } | { ok: false; error: WriteError };
 
 export type WriteError =
-  | 'bad-input'
-  | 'no-workspace'
-  | 'out-of-workspace'
-  | 'protected-dir'
-  | 'unsupported-ext'
-  | 'too-large'
-  | 'io-error';
+  'bad-input' | 'no-workspace' | 'out-of-workspace' | 'protected-dir' | 'unsupported-ext' | 'too-large' | 'io-error';
 
 export type WriteFileToWorkspaceDeps = {
   /** 注入 writeFile / rename / mkdir 给单测；线上走 node:fs/promises。 */

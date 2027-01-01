@@ -9,8 +9,7 @@ export type PhotoUploadInput = {
 export type PreviewApiFailure = { ok: false; status: number; message: string };
 
 export type PhotoUploadResult =
-  | { ok: true; url: string; key: string; contentType: string; size: number; createdAt: number }
-  | PreviewApiFailure;
+  { ok: true; url: string; key: string; contentType: string; size: number; createdAt: number } | PreviewApiFailure;
 
 export type PhotoHistoryItem = {
   id: number;
@@ -25,8 +24,7 @@ export type PhotoHistoryItem = {
 export type PhotoHistoryResult = { ok: true; items: PhotoHistoryItem[] } | PreviewApiFailure;
 
 export type MediaDeleteAllResult =
-  | { ok: true; deletedMedia: number; deletedPhotos: number; deletedObjects: number }
-  | PreviewApiFailure;
+  { ok: true; deletedMedia: number; deletedPhotos: number; deletedObjects: number } | PreviewApiFailure;
 
 export type CreatePreviewInput = {
   /** TemplateResumeData JSON（双语结构化） */

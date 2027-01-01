@@ -25,7 +25,7 @@ const DEFAULT_HSM_BASE = 'https://hsm.meathill.com';
 
 export type MuirouterEnv = {
   MUICV_API_DB: D1Database;
-  MUIROUTER_OAUTH_CLIENT_SECRET: string;
+  MUIROUTER_OAUTH_CLIENT_SECRET?: string;
   MUIROUTER_OAUTH_TOKEN_URL?: string;
   MUIROUTER_OAUTH_CLIENT_ID?: string;
   HSM_SECRET: string;
@@ -76,6 +76,9 @@ export async function getMuirouterUpstreamCreds(
   }
 
   // 过期 → refresh + 整对替换写回 HSM + 写回 D1 元数据
+  if (!env.MUIROUTER_OAUTH_CLIENT_SECRET) {
+    throw new MuirouterOauthError('token-exchange-failed', '后端未配置 MUIROUTER_OAUTH_CLIENT_SECRET', 500);
+  }
   let token: TokenResponse;
   try {
     token = await refreshAccessToken({

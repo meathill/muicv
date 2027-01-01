@@ -59,8 +59,7 @@ export type AudioRecordOutcome =
  * 失败比 AudioRecordOutcome 多 'recording-error'，区别于"录音 OK 但转写失败"。
  */
 export type AudioAttachOutcome =
-  | AttachmentSaveResult
-  | { ok: false; reason: 'mic-denied' | 'cancel' | 'recording-error'; message: string };
+  AttachmentSaveResult | { ok: false; reason: 'mic-denied' | 'cancel' | 'recording-error'; message: string };
 
 /**
  * 文件转码 IPC（issue #1 M4）：main 端 transcribe_audio_file 工具读完文件

@@ -136,9 +136,7 @@ export type SessionCheckResult =
  * 'failed'：服务端汇报失败（用户拒绝授权 / token 端点错），reason 是错误码。
  */
 export type MuirouterLinkResult =
-  | { status: 'ok' }
-  | { status: 'state-mismatch' }
-  | { status: 'failed'; reason: string };
+  { status: 'ok' } | { status: 'state-mismatch' } | { status: 'failed'; reason: string };
 
 export type AppSkillCatalogItem = {
   slug: string;

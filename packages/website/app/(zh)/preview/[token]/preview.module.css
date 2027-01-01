@@ -71,16 +71,16 @@
     transform 0.05s,
     box-shadow 0.15s;
 }
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 .button:hover:not(:disabled) {
   background: var(--color-fluff, #fcefc8);
   border-color: var(--color-ink, #1a1a1a);
 }
 .button:active:not(:disabled) {
   transform: translateY(1px);
-}
-.button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 .buttonPrimary {
   background: var(--color-yellow, #f6c84a);
@@ -153,14 +153,14 @@
     border-color 0.15s,
     color 0.15s;
 }
+.segmentedButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .segmentedButton:hover:not(:disabled):not(.segmentedActive) {
   background: var(--color-fluff, #fcefc8);
   border-color: var(--color-ink, #1a1a1a);
   color: var(--color-ink, #1a1a1a);
-}
-.segmentedButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 .segmentedActive {
   background: var(--color-yellow, #f6c84a);
@@ -468,15 +468,15 @@
     border-color 0.15s,
     transform 0.05s;
 }
+.photoThumb:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .photoThumb:hover:not(:disabled) {
   border-color: var(--color-ink, #1a1a1a);
 }
 .photoThumb:active:not(:disabled) {
   transform: translateY(1px);
-}
-.photoThumb:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 .photoThumb img {
   width: 100%;
@@ -505,7 +505,6 @@
     opacity 0.15s,
     background 0.15s;
 }
-.photoThumbWrap:hover .photoThumbDelete,
 .photoThumbDelete:focus-visible {
   opacity: 1;
 }
@@ -514,6 +513,9 @@
 }
 .photoThumbDelete:disabled {
   cursor: not-allowed;
+}
+.photoThumbWrap:hover .photoThumbDelete {
+  opacity: 1;
 }
 .shareMenu {
   position: absolute;

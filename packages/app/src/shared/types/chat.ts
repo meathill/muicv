@@ -129,17 +129,10 @@ export type AttachmentRef = {
 };
 
 export type AttachmentSaveFailureReason =
-  | 'too-large'
-  | 'unsupported'
-  | 'parse-failed'
-  | 'parse-empty'
-  | 'workspace-missing'
-  | 'profile-mismatch'
-  | 'io-error';
+  'too-large' | 'unsupported' | 'parse-failed' | 'parse-empty' | 'workspace-missing' | 'profile-mismatch' | 'io-error';
 
 export type AttachmentSaveResult =
-  | { ok: true; ref: AttachmentRef }
-  | { ok: false; reason: AttachmentSaveFailureReason; message: string };
+  { ok: true; ref: AttachmentRef } | { ok: false; reason: AttachmentSaveFailureReason; message: string };
 
 /** 上传 IPC 单文件 payload —— renderer 把 File 拆成 ArrayBuffer 传过去。 */
 export type AttachmentUploadInput = {

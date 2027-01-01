@@ -58,9 +58,12 @@ export async function fetchCmsOpportunities(
   const fetchImpl = options.fetchImpl ?? fetch;
   const base = (options.baseUrl ?? DEFAULT_CMS_BASE_URL).replace(/\/+$/, '');
   try {
-    const init: RequestInit & { next?: { revalidate: number } } = {
+    // Workers 的 RequestInit.cache 只认 no-store / no-cache，Next.js 侧才会传 force-cache 等
+    const init: Omit<RequestInit, 'cache'> & {
+      cache?: OpportunityCmsOptions['cache'];
+      next?: { revalidate: number };
+    } = {
       headers: { accept: 'application/json' },
-      // Workers 的 RequestInit.cache 只认 no-store / no-cache，Next.js 侧才会传 force-cache 等
       cache: options.cache ?? 'no-store',
     };
     // 显式 revalidate：force-cache 不配 revalidate 会被 Next 当成约一年缓存。
@@ -68,7 +71,10 @@ export async function fetchCmsOpportunities(
     if (options.cache !== 'no-store' && options.revalidate !== undefined) {
       init.next = { revalidate: options.revalidate };
     }
-    const res = await fetchImpl(`${base}/api/opportunities?${buildOpportunityParams(query).toString()}`, init);
+    const res = await fetchImpl(
+      `${base}/api/opportunities?${buildOpportunityParams(query).toString()}`,
+      init as RequestInit,
+    );
     if (!res.ok) return { docs: [], hasMore: false };
     const body = (await res.json()) as { docs?: unknown[]; hasNextPage?: boolean };
     const docs = Array.isArray(body.docs) ? body.docs : [];

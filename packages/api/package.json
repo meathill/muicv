@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "wrangler dev --remote",
     "test": "node --test test/**/*.test.ts",
+    "typecheck": "pnpm run cf-typegen && tsc --noEmit",
     "deploy": "wrangler deploy",
     "cf-typegen": "wrangler types --env-interface CloudflareBindings",
     "build": "wrangler deploy --dry-run --outdir=dist",
@@ -21,13 +22,13 @@
     "@cloudflare/puppeteer": "^1.4.0",
     "@mozilla/readability": "^0.6.0",
     "@muicv/shared": "workspace:*",
-    "hono": "^4.13.16",
-    "turndown": "^7.2.4"
+    "hono": "^4.13.28",
+    "turndown": "^7.2.5"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "@types/turndown": "^5.0.6",
-    "typescript": "^7.0.2",
-    "wrangler": "^4.157.0"
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
   }
 }

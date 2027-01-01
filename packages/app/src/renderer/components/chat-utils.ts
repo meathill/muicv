@@ -3,8 +3,7 @@ import { ATTACHMENT_FOOTER_HEADER } from '@muicv/shared';
 import type { AttachmentKind, AttachmentRef, ToolCallRecord } from '../../shared/types.ts';
 
 type AssistantContentBlock =
-  | { type: 'text'; key: string; content: string }
-  | { type: 'questions'; key: string; calls: ToolCallRecord[] };
+  { type: 'text'; key: string; content: string } | { type: 'questions'; key: string; calls: ToolCallRecord[] };
 
 export function splitAssistantContent(content: string, questions: ToolCallRecord[]): AssistantContentBlock[] {
   const blocks: AssistantContentBlock[] = [];

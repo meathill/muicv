@@ -131,7 +131,8 @@ async function fetchPayloadDocs(
   const baseUrl = trimTrailingSlash(options.baseUrl ?? DEFAULT_CMS_BASE_URL);
 
   try {
-    const init: RequestInit & { next?: { revalidate: number } } = {
+    // Workers 的 RequestInit.cache 只声明 no-store / no-cache，Next.js 侧会传 force-cache 等扩展模式
+    const init: Omit<RequestInit, 'cache'> & { cache?: CmsCacheMode; next?: { revalidate: number } } = {
       headers: { Accept: 'application/json' },
       cache: options.cache ?? 'no-store',
     };
@@ -140,7 +141,7 @@ async function fetchPayloadDocs(
     if (options.cache !== 'no-store' && options.revalidate !== undefined) {
       init.next = { revalidate: options.revalidate };
     }
-    const response = await fetchImpl(`${baseUrl}/api/${collection}?${params.toString()}`, init);
+    const response = await fetchImpl(`${baseUrl}/api/${collection}?${params.toString()}`, init as RequestInit);
 
     if (!response.ok) {
       return null;

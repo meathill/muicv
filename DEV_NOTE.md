@@ -1033,10 +1033,6 @@ TTS_RATE_PER_CHAR），账单在小米控制台可看。
 大模型侧）；对话音频直通 = mimo-v2.6-flash@oc-go input_audio（前代 v2.5 由 scripts/verify-mimo-audio.ts 验过，v2.6 官方全模态延续）；
 朗读/TTS = /audio/tts → 小米直连。
 
-**已知技术债**：packages/api 没有 typecheck script，手跑 `tsc --noEmit` 有 ~38 行存量报错
-（llm-usage.ts / transcribe.ts / content.ts 的 exactOptionalPropertyTypes 类问题），本次只保证
-改动文件零报错，欠账待还。
-
 **已修（2026-09）：price 表下沉 `@muicv/shared`，两端不再漂移。**
 `packages/api/src/routes/me.ts` 原先自维护 `env.STRIPE_PRICE_*` 反查 plan，与 website 的
 price ID 代际不同步（Pro 月付 `price_1TRwa8…` vs `price_1TUjjp…`，Pro 年付同样对不上），

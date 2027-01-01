@@ -84,6 +84,6 @@ export async function transcribeAudio(audio: Uint8Array, env: TranscribeEnv): Pr
     transcript,
     durationMs: Math.round(durationSec * 1000),
     language: result.transcription_info?.language ?? 'unknown',
-    segments: segments && segments.length > 0 ? segments : undefined,
+    ...(segments && segments.length > 0 ? { segments } : {}),
   };
 }

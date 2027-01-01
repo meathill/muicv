@@ -10,3 +10,22 @@ onlyBuiltDependencies:
   - "@parcel/watcher"
 patchedDependencies:
   '@payloadcms/drizzle': patches/@payloadcms__drizzle.patch
+overrides:
+  'cross-spawn@>=7 <8': '^7.1.2'
+  'ws@>=8 <9': '^8.23.4'
+  'js-yaml@>=3 <4': '^3.15.3'
+  'js-yaml@>=4 <5': '^4.3.3'
+  'dompurify@>=3 <4': '^3.5.3'
+  'terser@>=5 <6': '^5.51.4'
+  'semver@>=7 <8': '^7.8.6'
+  'css-what@>=8 <9': '^8.1.0'
+  'domutils@>=3 <5': '^4.1.2'
+  '@lexical/headless>happy-dom': '^21.0.4'
+  '@esbuild-kit/core-utils>esbuild': '^0.28.2'
+  'app-builder-lib>tar': '^8.2.4'
+  'node-gyp>tar': '^8.2.4'
+  'app-builder-lib>minimatch': '^11.0.33'
+  '@electron/universal>minimatch': '^11.0.33'
+  '@opennextjs/cloudflare>glob': '^15.0.21'
+  '@node-minify/core>glob': '^15.0.21'
+  '@cloudflare/puppeteer>@puppeteer/browsers': '^3.3.3'

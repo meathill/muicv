@@ -12,7 +12,7 @@ import {
 } from '@muicv/shared';
 import type { Context } from 'hono';
 
-function isPostSection(value: string): value is PostSection {
+function isPostSection(value: string | undefined): value is PostSection {
   return value === 'jobs' || value === 'product' || value === 'guide';
 }
 
@@ -55,6 +55,7 @@ export async function handleSkillsCatalog(c: Context) {
 
 export async function handleSkillDetail(c: Context) {
   const slug = c.req.param('slug');
+  if (!slug) return c.json({ error: 'skill-not-found' }, 404);
   const skill = await fetchCmsSkillBySlug(slug, getCmsOptions(c));
   if (!skill) return c.json({ error: 'skill-not-found' }, 404);
 
@@ -67,12 +68,16 @@ export async function handleSkillDetail(c: Context) {
 
 export async function handlePostsList(c: Context) {
   const sectionRaw = c.req.query('section');
-  if (sectionRaw && !isPostSection(sectionRaw)) {
-    return c.json({ error: 'invalid-section' }, 400);
+  let section: PostSection | undefined;
+  if (sectionRaw) {
+    if (!isPostSection(sectionRaw)) {
+      return c.json({ error: 'invalid-section' }, 400);
+    }
+    section = sectionRaw;
   }
   const locale = readLocale(c);
   const prefix = contentLocalePrefix(locale);
-  const posts = (await fetchCmsPublishedPosts(locale, sectionRaw, getCmsOptions(c))).map((post) => ({
+  const posts = (await fetchCmsPublishedPosts(locale, section, getCmsOptions(c))).map((post) => ({
     slug: post.slug,
     locale: post.locale,
     section: post.section,
@@ -90,6 +95,7 @@ export async function handlePostDetail(c: Context) {
   const section = c.req.param('section');
   const slug = c.req.param('slug');
   if (!isPostSection(section)) return c.json({ error: 'invalid-section' }, 400);
+  if (!slug) return c.json({ error: 'post-not-found' }, 404);
 
   const locale = readLocale(c);
   const prefix = contentLocalePrefix(locale);
